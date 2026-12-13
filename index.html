@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<!-- © 2026 Chanon Nonzee (ชานน นนทรีย์). All rights reserved. ห้ามคัดลอก ดัดแปลง หรือเผยแพร่โดยไม่ได้รับอนุญาต -->
+<meta name="author" content="Chanon Nonzee (ชานน นนทรีย์)">
+<meta name="copyright" content="© 2026 Chanon Nonzee. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ผู้ช่วยวางแผนเปลี่ยนตัว</title>
+<meta name="claude:search" content="A football substitution planner website in Thai: coaches enter each player's distance per 90 minutes and pass accuracy, choose a formation and match style, and get the best substitution minutes from a fatigue model. Shows a live pitch with player fatigue over the match, charts, a heat map and player potential, with Excel, image and report downloads. Includes a sourced Premier League 2025/26 player library, a how-to guide and a plain-language model explanation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0e1a14,#e6efe8);--mut:light-dark(#506357,#9fb5a7);--card:light-dark(#f3f7f4,#0f2119);--line:light-dark(#d5e1d8,#22392c);--field:light-dark(#0b5a35,#0a3a24);--field2:light-dark(#0e6b40,#0c4529);--acc:#ff5a1f;--ok:#1f9d55;--warn:#d99a00;--bad:#e5342b;--sub:#2f7de1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;line-height:1.15;margin:0 0 .4em;font-weight:600}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px}
+a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(28px,4vw,56px)}.mut{color:var(--mut)}.small{font-size:14px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}th{font-weight:600;font-size:14px;color:var(--mut)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--line)}
+.ok{background:#1f9d5522;color:var(--ok)}.warn{background:#d99a0026;color:var(--warn)}.bad{background:#e5342b22;color:var(--bad)}.subt{background:#2f7de122;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+#wm{position:fixed;inset:0;pointer-events:none;z-index:40;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22420%22%20height%3D%22260%22%3E%3Cg%20transform%3D%22rotate%28-24%20210%20130%29%22%20fill%3D%22%237f8c84%22%20fill-opacity%3D%220.09%22%20font-family%3D%22sans-serif%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%22210%22%20y%3D%22118%22%20font-size%3D%2222%22%3E%C2%A9%20Chanon%20Nonzee%3C/text%3E%3Ctext%20x%3D%22210%22%20y%3D%22150%22%20font-size%3D%2220%22%3E%E0%B8%8A%E0%B8%B2%E0%B8%99%E0%B8%99%20%E0%B8%99%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B9%8C%3C/text%3E%3C/g%3E%3C/svg%3E");background-repeat:repeat}
+@media print{#wm{z-index:40}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="wm" aria-hidden="true"></div>
+
+<style>
+header{background:var(--field);color:#fff;position:sticky;top:0;z-index:20}
+header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:8px}
+.brand{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:700;font-size:22px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand svg{width:30px;height:30px}
+nav{display:flex;gap:4px;overflow-x:auto;flex:0 1 auto;margin-inline-start:auto}
+@media(max-width:760px){nav{flex-basis:100%;margin:0}}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;white-space:nowrap;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:#ffffff26;box-shadow:inset 0 -3px 0 var(--acc)}
+.view{display:none}.view.on{display:block}
+</style>
+<header><div class="wrap">
+  <a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M16 6l6 4.5-2.3 7h-7.4L10 10.5z" fill="#0b5a35"/><path d="M16 2v4M30 14l-8 -3.5M24 28l-4.3-10.5M8 28l4.3-10.5M2 14l8-3.5" stroke="#0b5a35" stroke-width="1.6"/></svg><span>SubPlan 90<small style="display:block;font:500 12px/1.2 'IBM Plex Sans Thai',sans-serif;opacity:.85">โดย ชานน นนทรีย์</small></span></a>
+  <nav id="nav">
+    <a href="#home">หน้าแรก</a><a href="#guide">วิธีใช้</a><a href="#team">1 ข้อมูลทีม</a><a href="#setup">2 แผนการเล่น</a><a href="#results">3 ผลวิเคราะห์</a><a href="#library">คลังนักเตะ</a><a href="#model">เกี่ยวกับโมเดล</a>
+  </nav>
+</div></header>
+
+<!-- ================= HOME ================= -->
+<style>
+.hero{background:linear-gradient(180deg,var(--field),var(--field2));color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero p{font-size:18px;max-width:60ch;color:#e3f1e8}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0}
+@media(max-width:520px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps div{background:#ffffff14;border:1px solid #ffffff2e;border-radius:12px;padding:12px}
+.steps b{display:block;font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:26px;color:var(--acc);line-height:1}
+.pitchbox{background:#ffffff10;border-radius:18px;padding:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.kpis div{background:#00000026;border-radius:10px;padding:8px 10px}.kpis b{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:24px;display:block}
+.hero .btn{background:#fff;color:#0b5a35;border:0}.hero .btn.pri{background:var(--acc);color:#fff}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.feat div{border-top:3px solid var(--field);padding-top:12px}
+</style>
+<section class="view" id="v-home">
+  <div class="hero band"><div class="wrap">
+    <div>
+      <h1>รู้ก่อนว่าใครจะหมดแรง แล้วเปลี่ยนตัวในนาทีที่คุ้มที่สุด</h1>
+      <p>กรอกข้อมูลนักเตะของคุณ เลือกแผนการเล่น แล้วโปรแกรมจะจำลองความล้าของนักเตะทุกคนแบบนาทีต่อนาที บอกว่าควรเปลี่ยนใคร เปลี่ยนเป็นใคร และเปลี่ยนนาทีไหน พร้อมเหตุผลที่อ่านเข้าใจง่าย</p>
+      <div class="steps">
+        <div><b>1</b>กรอกข้อมูลนักเตะ 11 คน และตัวสำรอง</div>
+        <div><b>2</b>เลือกแผนการเล่นและสไตล์เกม</div>
+        <div><b>3</b>ดูแผนเปลี่ยนตัวและเหตุผล</div>
+        <div><b>4</b>ดาวน์โหลด Excel กราฟ และรายงาน</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn pri" href="#team" style="display:inline-flex;align-items:center;text-decoration:none">เริ่มกรอกข้อมูลทีม</a>
+        <a class="btn" href="#results" style="display:inline-flex;align-items:center;text-decoration:none">ดูผลของทีมตัวอย่าง</a>
+        <a class="btn" href="#guide" style="display:inline-flex;align-items:center;text-decoration:none">อ่านวิธีใช้</a>
+      </div>
+    </div>
+    <div class="pitchbox">
+      <div id="homePitch"></div>
+      <div class="small" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">
+        <label for="homeMin">นาทีที่</label><input type="range" id="homeMin" min="1" max="90" value="75" style="flex:1;min-height:30px"><b id="homeMinV">75</b>
+      </div>
+      <div class="kpis" id="homeKpi"></div>
+      <p class="small" style="margin:8px 0 0;color:#cfe6d7" id="homeTeamName"></p>
+    </div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <h2>เว็บนี้ช่วยโค้ชได้อย่างไร</h2>
+    <div class="feat">
+      <div><h3>เห็นความล้าล่วงหน้า</h3><p>จำลองพลังงาน ความเร็วในการตอบสนอง ความแม่นยำ และความเสี่ยงบาดเจ็บของนักเตะทุกคน ตั้งแต่นาทีแรกจนจบเกม</p></div>
+      <div><h3>คำนวณแผนที่ดีที่สุดจริง</h3><p>ลองทุกคู่ตัวจริงกับตัวสำรอง ทุกนาทีตั้งแต่ 45 ถึง 85 แล้วเลือกชุดที่ทำให้ทีมแม่นยำรวมสูงสุด โดยไม่ปล่อยให้ใครเกินขีดปลอดภัย</p></div>
+      <div><h3>อธิบายเป็นภาษาคน</h3><p>ทุกคำแนะนำมีเหตุผลกำกับ เช่น "ถ้าไม่เปลี่ยน กองกลางคนนี้จะตอบสนองช้าเกินขีดวิกฤตตั้งแต่นาทีที่ 78"</p></div>
+      <div><h3>เอาผลไปใช้ต่อได้</h3><p>ดาวน์โหลดไฟล์ Excel รูปกราฟ และรายงานสรุปไปคุยกับทีมงานหรือนักเตะได้ทันที</p></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= GUIDE ================= -->
+<style>
+.howto{counter-reset:s;display:grid;gap:14px;padding:0;list-style:none}
+.howto li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;padding:14px;border-radius:12px;background:var(--card)}
+.howto li::before{counter-increment:s;content:counter(s);font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:24px;font-weight:700;color:#fff;background:var(--field);border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
+dl.gl{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:0}
+dl.gl dt,dl.gl dd{margin:0;padding:12px 10px;border-bottom:1px solid var(--line)}dl.gl dt{font-weight:600}
+@media(max-width:600px){dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dt{border:0;padding-bottom:0}}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-block:8px}summary{cursor:pointer;font-weight:600;min-height:28px}
+</style>
+<section class="view" id="v-guide"><div class="band"><div class="wrap">
+  <h2>วิธีใช้งาน ทีละขั้นตอน</h2>
+  <p class="mut">ใช้เวลาประมาณ 5–10 นาทีสำหรับทีมใหม่ ข้อมูลที่กรอกจะถูกจำไว้ในเบราว์เซอร์ของคุณเครื่องนี้ (ปิดแล้วเปิดใหม่ก็ยังอยู่)</p>
+  <ol class="howto">
+    <li><div><h3>กรอกข้อมูลนักเตะ (หน้า "1 ข้อมูลทีม")</h3>ใส่ชื่อ ระยะวิ่งเฉลี่ยต่อเกม (กิโลเมตรต่อ 90 นาที) และเปอร์เซ็นต์จ่ายบอลสำเร็จของนักเตะตัวจริง 11 คน และตัวสำรอง 1–7 คน ถ้าพิมพ์ชื่อนักเตะที่อยู่ในคลัง ระบบจะเติมตัวเลขให้อัตโนมัติ ถ้าไม่รู้ระยะวิ่ง ให้กดปุ่ม "เติมค่ามาตรฐานตามตำแหน่ง"</div></li>
+    <li><div><h3>ปรับความพร้อมก่อนเกม (ไม่บังคับ)</h3>ถ้านักเตะเพิ่งหายเจ็บ เพิ่งเล่นมาเมื่อ 2–3 วันก่อน หรือเดินทางไกล ให้ลดช่อง "ความสดก่อนเกม" ลง เช่น 85–95% ถ้ามีคนที่ไม่ต้องการเปลี่ยนออกเด็ดขาด (เช่น กัปตัน) ให้ติ๊ก "ห้ามเปลี่ยน"</div></li>
+    <li><div><h3>เลือกแผนการเล่นและสไตล์เกม (หน้า "2 แผนการเล่น")</h3>เลือกแผนหลัก เช่น 4-3-3 หรือ 4-2-3-1 ระบบจะจัดตำแหน่งตัวจริงตามช่องของแผน แล้วเลือกสไตล์เกมที่คาดว่าจะเจอ (เพรสซิ่งทั้งเกม คุมเกม หรือสลับจังหวะ) รวมถึงจำนวนตัวสำรองที่เปลี่ยนได้</div></li>
+    <li><div><h3>อ่านผล (หน้า "3 ผลวิเคราะห์")</h3>ด้านบนคือแผนเปลี่ยนตัวที่แนะนำ แต่ละรายการบอกนาที ใครออก ใครเข้า เหตุผล และช่วงนาทีที่ยืดหยุ่นได้ ด้านล่างมีสนามที่เลื่อนดูได้ทีละนาที กราฟ แผนที่ความร้อน และตารางศักยภาพนักเตะทุกคน</div></li>
+    <li><div><h3>ดาวน์โหลดเก็บไว้</h3>ท้ายหน้าผลวิเคราะห์มีปุ่มดาวน์โหลด Excel (ข้อมูลครบทุกนาที) รูปกราฟ PNG และรายงานสรุป (เปิดในเบราว์เซอร์แล้วสั่งพิมพ์เป็น PDF ได้) และไฟล์ทีม (.json) สำหรับเปิดใหม่ภายหลัง</div></li>
+  </ol>
+
+  <h2 style="margin-top:36px">ค่าที่ต้องกรอกคืออะไร และมีผลอย่างไร</h2>
+  <dl class="gl">
+    <dt>ระยะวิ่งต่อเกม (กม./90 นาที)</dt><dd>นักเตะคนนี้วิ่งเฉลี่ยกี่กิโลเมตรในเกม 90 นาที ระบบแปลงเป็น "ภาระงาน" เมตรต่อนาที (เช่น 11.4 กม. = 127 ม./นาที) <b>ยิ่งวิ่งมาก พลังงานยิ่งลดเร็ว สมองและการตอบสนองยิ่งช้าลงเร็ว</b> จึงมักถูกแนะนำให้เปลี่ยนก่อน นักเตะทั่วไปอยู่ที่ประมาณ 9–12.5 กม. ผู้รักษาประตูประมาณ 5–6.5 กม.</dd>
+    <dt>จ่ายบอลสำเร็จ (%)</dt><dd>ใช้แทน "เพดานฝีมือ" หรือความแม่นยำสูงสุดตอนที่นักเตะยังสดอยู่ <b>ยิ่งสูง ยิ่งช่วยให้ทีมเล่นแม่นยำ</b> สำหรับตัวสำรอง ค่านี้บอกว่าส่งลงไปแล้วจะช่วยทีมได้มากแค่ไหน ถ้าตัวสำรองฝีมือต่ำกว่าตัวจริงมาก ระบบจะแนะนำให้เปลี่ยนช้าลงหรือไม่เปลี่ยนเลย</dd>
+    <dt>ความสดก่อนเกม (%)</dt><dd>พลังงานตอนเริ่มเกม 100% คือพักมาเต็มที่ ถ้าใส่ต่ำลง นักเตะจะเข้าสู่ภาวะล้าเร็วขึ้นตั้งแต่ต้นเกม ใช้กับคนที่เพิ่งหายเจ็บหรือเล่นติดกันหลายนัด</dd>
+    <dt>ตำแหน่ง</dt><dd>ตัวจริงได้ตำแหน่งตามช่องของแผนการเล่น ส่วนตัวสำรองต้องเลือกตำแหน่งเอง ระบบจะจับคู่ตัวสำรองกับตัวจริงที่บทบาทใกล้เคียงกัน (ค่าเริ่มต้น) สายเดียวกัน หรือตำแหน่งเดียวกันเป๊ะ ตามที่ตั้งไว้ในหน้า 2</dd>
+    <dt>ห้ามเปลี่ยน / ไม่ส่งลง</dt><dd>ติ๊กเมื่อต้องการบังคับว่าตัวจริงคนนี้ต้องอยู่ครบเกม หรือตัวสำรองคนนี้จะไม่ถูกส่งลง ระบบจะคำนวณแผนที่ดีที่สุดภายใต้เงื่อนไขนี้</dd>
+    <dt>สไตล์เกม</dt><dd>ความหนักของเกมในแต่ละช่วง "เพรสซิ่งทั้งเกม" ทำให้ทุกคนล้าเร็วมาก "คุมเกม" ล้าช้า "สลับจังหวะ" คือบุกหนัก 15 นาทีแรกและ 15 นาทีท้ายของแต่ละครึ่ง (ใกล้กับเกมจริงที่สุด) และ "เร่งเครื่องครึ่งหลัง" คือเล่นเบาก่อนแล้วไล่บีบหลังนาทีที่ 60</dd>
+    <dt>ช่วงเวลาเปลี่ยนตัว</dt><dd>นาทีแรกและนาทีสุดท้ายที่ยอมให้เปลี่ยนตัว ค่าเริ่มต้นคือ 45–85 ตามรายงานโครงงาน (ไม่เปลี่ยนก่อนพักครึ่ง และไม่เปลี่ยนในช่วง 5 นาทีสุดท้าย)</dd>
+  </dl>
+
+  <h2 style="margin-top:36px">ผลลัพธ์อ่านอย่างไร</h2>
+  <dl class="gl">
+    <dt>ความสด (พลังงาน)</dt><dd>ถังน้ำมันของร่างกาย 100% = เต็ม ลดลงเมื่อวิ่ง ฟื้นขึ้นเมื่อเกมช้าลงและตอนพักครึ่ง</dd>
+    <dt>เวลาตอบสนอง (ms)</dt><dd>ความไวในการคิดและตัดสินใจ ปกติประมาณ 250 มิลลิวินาที ถ้าช้าลงเกิน 18% (295 ms) ถือว่าถึง <b>ขีดวิกฤต</b> ตัดสินใจพลาดง่าย</dd>
+    <dt>ความแม่นยำทางแท็กติก</dt><dd>โอกาสที่การเล่นแต่ละจังหวะจะถูกต้อง ลดลงเมื่อเวลาตอบสนองช้าลง ผลรวมความแม่นยำของทุกคนทุกนาทีคือ <b>คะแนนทีม (J)</b> ที่โปรแกรมพยายามทำให้สูงที่สุด</dd>
+    <dt>ความเสี่ยงบาดเจ็บสะสม</dt><dd>สะสมเพิ่มขึ้นเมื่อร่างกายล้าและตอบสนองช้า ถ้าเกิน 0.10 ถือว่า <b>เกินเพดานปลอดภัย</b> ระบบจะพยายามเปลี่ยนตัวก่อนถึงจุดนั้นเสมอ</dd>
+    <dt>สีสถานะ</dt><dd><span class="tag ok">ปลอดภัย</span> เล่นได้ปกติ <span class="tag warn">ใกล้ขีด</span> เวลาตอบสนองเกิน 97% ของขีดวิกฤต <span class="tag bad">เกินขีด</span> เกินขีดวิกฤตหรือเพดานความเสี่ยง <span class="tag subt">ตัวสำรอง</span> ช่วงที่ตัวสำรองอยู่ในสนาม</dd>
+  </dl>
+
+  <h2 style="margin-top:36px">คำถามที่พบบ่อย</h2>
+  <details><summary>หาข้อมูลระยะวิ่งและเปอร์เซ็นต์จ่ายบอลได้จากไหน</summary><p>ถ้าทีมมี GPS ให้ใช้ค่าเฉลี่ยระยะวิ่งต่อ 90 นาทีจากหลายนัดล่าสุด ถ้าไม่มี ใช้สถิติจากเว็บอย่าง FotMob ได้ หรือกดปุ่ม "เติมค่ามาตรฐานตามตำแหน่ง" ซึ่งเป็นค่ามัธยฐานของนักเตะพรีเมียร์ลีกในคลังข้อมูลแต่ละตำแหน่ง</p></details>
+  <details><summary>ทำไมบางครั้งแนะนำให้เปลี่ยนทันทีหลังพักครึ่ง</summary><p>ถ้าตัวสำรองฝีมือใกล้เคียงตัวจริง การส่งคนสดลงไปเร็วจะทำให้ทีมได้เปรียบนานขึ้น แต่ถ้าตัวสำรองฝีมือต่ำกว่า (เปอร์เซ็นต์จ่ายบอลต่ำกว่า) ระบบจะเลื่อนเวลาเปลี่ยนออกไป เพราะต้องการใช้ตัวจริงให้นานที่สุดก่อนที่เขาจะล้าจนเสียประสิทธิภาพ</p></details>
+  <details><summary>ทำไมผู้รักษาประตูไม่ถูกเปลี่ยน</summary><p>ผู้รักษาประตูวิ่งน้อยมาก (ประมาณครึ่งหนึ่งของผู้เล่นในสนาม) และในเกมจริงแทบไม่มีการเปลี่ยนเพราะความล้า ระบบจึงไม่จับคู่ผู้รักษาประตู</p></details>
+  <details><summary>ผลลัพธ์แม่นยำแค่ไหน</summary><p>นี่คือแบบจำลองทางคณิตศาสตร์ที่ใช้เพื่อช่วยตัดสินใจ ไม่ได้รู้สถานการณ์จริงอย่างสกอร์ ใบเหลือง หรืออาการบาดเจ็บระหว่างเกม โค้ชควรใช้ผลนี้เป็น "แผนตั้งต้น" แล้วปรับตามเกมจริง ดูรายละเอียดข้อจำกัดได้ที่หน้า "เกี่ยวกับโมเดล"</p></details>
+</div></div></section>
+
+<!-- ================= TEAM ================= -->
+<style>
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-block:12px}
+.tin input[type=number]{width:6.2em}.tin input[type=text]{width:12em}.tin select{width:6.5em}
+.tin td{padding:6px}.pos{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;background:var(--field);color:#fff;border-radius:6px;padding:4px 8px;display:inline-block;min-width:3.4em;text-align:center}
+.bad-in{border-color:var(--bad)!important;background:#e5342b14}
+.help{background:var(--card);border-radius:12px;padding:14px 16px;margin-block:10px}
+.chk{width:22px;height:22px;min-height:0}
+</style>
+<section class="view" id="v-team"><div class="band"><div class="wrap">
+  <h2>ขั้นที่ 1: ข้อมูลนักเตะของทีม</h2>
+  <p class="mut">ช่องตัวเลขที่กรอบเป็นสีแดงคือค่าที่อยู่นอกช่วงปกติ ตรวจอีกครั้งก่อนวิเคราะห์ ทุกครั้งที่แก้ไข ผลวิเคราะห์จะคำนวณใหม่อัตโนมัติ</p>
+  <div class="help small"><b>อธิบายช่อง:</b> <b>ระยะวิ่ง</b> = กิโลเมตรเฉลี่ยต่อ 90 นาที (ยิ่งมากยิ่งล้าเร็ว) · <b>จ่ายบอลสำเร็จ</b> = % ใช้เป็นเพดานความแม่นยำ (ยิ่งสูงยิ่งช่วยทีม) · <b>ความสด</b> = พลังงานก่อนเกม ปกติ 100% · <b>ห้ามเปลี่ยน</b> = บังคับให้อยู่ครบเกม · พิมพ์ชื่อนักเตะในคลังแล้วระบบเติมตัวเลขให้</div>
+  <div class="toolbar">
+    <label for="sample" class="small" style="align-self:center">โหลดทีมตัวอย่าง:</label>
+    <select id="sample"></select>
+    <button class="btn" id="bFill">เติมค่ามาตรฐานตามตำแหน่ง (ช่องที่ว่าง)</button>
+    <button class="btn" id="bClear">ล้างทีม</button>
+    <button class="btn" id="bSaveTeam">บันทึกไฟล์ทีม (.json)</button>
+    <label class="btn" for="fTeam" style="display:inline-flex;align-items:center">เปิดไฟล์ทีม (.json / .csv)</label><input type="file" id="fTeam" accept=".json,.csv" hidden>
+    <button class="btn" id="bTemplate">แบบฟอร์ม CSV ว่าง</button>
+  </div>
+  <div class="opt" style="max-width:420px;margin-bottom:8px"><label for="teamName" style="font-weight:600">ชื่อทีม</label><input type="text" id="teamName" style="width:100%" placeholder="เช่น ทีมฟุตบอลคณะวิทยาศาสตร์"></div>
+  <p class="small mut" id="teamSrc"></p>
+  <h3>ตัวจริง 11 คน <span class="mut small" id="fmLabel"></span></h3>
+  <div class="scroll"><table class="tin stack" id="tStart"></table></div>
+  <h3 style="margin-top:28px">ตัวสำรอง (สูงสุด 7 คน)</h3>
+  <div class="scroll"><table class="tin stack" id="tBench"></table></div>
+  <div class="toolbar"><button class="btn" id="bAddBench">+ เพิ่มตัวสำรอง</button><a class="btn pri" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none">ถัดไป: เลือกแผนการเล่น</a></div>
+  <datalist id="libList"></datalist>
+</div></div></section>
+
+<!-- ================= SETUP ================= -->
+<style>
+.fms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fm{border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;background:var(--card);text-align:center;font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;font-size:18px}
+.fm[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.fm svg{width:100%;height:auto;display:block;margin-bottom:4px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.opt label{display:block;font-weight:600;margin-bottom:4px}.opt select,.opt input{width:100%}
+.opt p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.adv div{background:var(--card);border-radius:10px;padding:10px}.adv label{font-weight:600;display:block}.adv input{width:100%;margin:4px 0}
+</style>
+<section class="view" id="v-setup"><div class="band"><div class="wrap">
+  <h2>ขั้นที่ 2: แผนการเล่นและเงื่อนไขของเกม</h2>
+  <div class="grid2">
+    <div>
+      <h3>แผนการเล่นหลัก</h3>
+      <div class="fms" id="fms"></div>
+    </div>
+    <div class="help" id="fmNote"></div>
+  </div>
+  <h3 style="margin-top:28px">เงื่อนไขของเกม</h3>
+  <div class="opts">
+    <div class="opt"><label for="sStyle">สไตล์เกมที่คาดว่าจะเจอ</label><select id="sStyle">
+      <option value="dynamic">สลับจังหวะ (บุกหนักต้น-ท้ายครึ่ง)</option><option value="high">เพรสซิ่งสูงทั้งเกม</option><option value="low">คุมเกม จังหวะช้า</option><option value="press-late">เร่งเครื่องหลังนาทีที่ 60</option></select>
+      <p id="styleNote"></p></div>
+    <div class="opt"><label for="sNsub">จำนวนตัวสำรองที่เปลี่ยนได้</label><select id="sNsub"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><p>กติกาปัจจุบันเปลี่ยนได้ 5 คน ถ้าอยากเก็บโควตาไว้ใช้กรณีบาดเจ็บ ให้ตั้งต่ำลง</p></div>
+    <div class="opt"><label for="sRule">กฎการจับคู่ตัวสำรอง</label><select id="sRule"><option value="role">บทบาทใกล้เคียง (แนะนำ)</option><option value="group">สายเดียวกัน (กองหลัง/กลาง/หน้า)</option><option value="same">ตำแหน่งเดียวกันเท่านั้น</option><option value="any">ผู้เล่นในสนามคนใดก็ได้</option></select><p>"บทบาทใกล้เคียง" จับคู่เซ็นเตอร์ฮาล์ฟกับเซ็นเตอร์ฮาล์ฟ แบ็กกับแบ็ก/วิงแบ็ก กองกลางกับกองกลาง ตัวริมกับตัวริม และกองหน้ากับกองหน้า ส่วน "สายเดียวกัน" ยืดหยุ่นกว่า</p></div>
+    <div class="opt"><label for="sTmin">ช่วงนาทีที่เปลี่ยนได้</label><div style="display:flex;gap:8px;align-items:center"><input type="number" id="sTmin" min="1" max="89"> ถึง <input type="number" id="sTmax" min="2" max="89"></div><p>ค่าเริ่มต้น 45–85 นาที</p></div>
+    <div class="opt"><label for="sHt">พักครึ่ง 15 นาที</label><select id="sHt"><option value="1">นับการฟื้นตัวช่วงพักครึ่ง</option><option value="0">ไม่นับ (เหมือนเล่นต่อเนื่อง)</option></select><p>ช่วงพักร่างกายฟื้นพลังงานได้บางส่วน</p></div>
+  </div>
+  <details style="margin-top:20px"><summary>ตั้งค่าขั้นสูง: พารามิเตอร์ของโมเดล (สำหรับนักวิจัย)</summary>
+    <p class="small mut">ค่าเริ่มต้นมาจากรายงานโครงงานหัวข้อ 3.2 และการสอบเทียบ (α₀, k) แก้แล้วผลจะเปลี่ยนทันที</p>
+    <div class="adv" id="adv"></div>
+    <button class="btn" id="bAdvReset" style="margin-top:10px">คืนค่าเริ่มต้น</button>
+  </details>
+  <div class="toolbar"><a class="btn pri" href="#results" style="display:inline-flex;align-items:center;text-decoration:none">ดูผลวิเคราะห์</a></div>
+</div></div></section>
+
+<!-- ================= RESULTS ================= -->
+<style>
+.rhead{background:var(--field);color:#fff}
+.rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:700px){.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rk div{background:#ffffff14;border-radius:12px;padding:12px}.rk b{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:clamp(26px,3vw,34px);display:block;line-height:1.1}
+.subs{display:grid;gap:12px;margin-top:16px}
+.sc{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;background:var(--card);border-radius:14px;padding:14px;border-inline-start:5px solid var(--acc)}
+.sc .m{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:34px;font-weight:700;line-height:1;text-align:center}.sc .m small{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.io{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:19px;font-weight:600}.io .o{color:var(--bad)}.io .i{color:var(--ok)}
+.cw{position:relative;height:320px}.cw.sm{height:260px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}.seg button[aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.dl button{text-align:start;min-height:64px}
+.lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:600px){.lines{grid-template-columns:minmax(0,1fr)}}
+.lines>div{background:var(--card);border-radius:12px;padding:12px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--field)}
+#heat{width:100%;display:block}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:50;max-width:90vw}
+</style>
+<section class="view" id="v-results">
+  <div class="rhead band"><div class="wrap">
+    <h2 id="rTitle">กำลังคำนวณ…</h2>
+    <p id="rSub" style="color:#dcefe3;max-width:75ch;margin:0"></p>
+    <div class="rk" id="rKpi"></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>แผนเปลี่ยนตัวที่แนะนำ</h2>
+    <p class="mut" id="planNote"></p>
+    <div class="subs" id="subs"></div>
+  </div></div>
+
+  <div class="band" style="background:var(--card)"><div class="wrap grid2">
+    <div>
+      <h2>สนามแบบเลื่อนดูทีละนาที</h2>
+      <p class="mut">สีของนักเตะคือความสด (พลังงาน) ตามแผนที่แนะนำ เขียวคือสด เหลืองเริ่มล้า แดงคือล้ามากหรือเกินขีด กรอบฟ้าคือตัวสำรองที่ลงมาแล้ว</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="bPlay">เล่นภาพ</button><label for="pMin">นาที</label><input type="range" id="pMin" min="1" max="90" value="60" style="flex:1;min-height:30px"><b id="pMinV" style="font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:22px;width:2.2em">60</b></div>
+      <div class="seg" style="margin-top:8px"><button id="pModePlan" aria-pressed="true">ตามแผน</button><button id="pModeNo" aria-pressed="false">ไม่เปลี่ยนตัวเลย</button></div>
+    </div>
+    <div id="resPitch"></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>ความแม่นยำของทั้งทีม: เปลี่ยนตามแผน เทียบกับไม่เปลี่ยน</h2>
+    <p class="mut" id="teamChartNote"></p>
+    <div class="cw"><canvas id="cTeam" aria-label="กราฟความแม่นยำเฉลี่ยของทีมรายนาที"></canvas></div>
+    <button class="btn small" data-png="cTeam" style="margin-top:8px">ดาวน์โหลดกราฟนี้ (PNG)</button>
+  </div></div>
+
+  <div class="band" style="background:var(--card)"><div class="wrap">
+    <h2>เจาะรายคน</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label for="selP">นักเตะ</label><select id="selP"></select>
+      <div class="seg" id="metSeg"></div></div>
+    <p id="pNote" style="max-width:80ch"></p>
+    <div class="cw sm"><canvas id="cPlayer" aria-label="กราฟรายนักเตะ"></canvas></div>
+    <button class="btn small" data-png="cPlayer" style="margin-top:8px">ดาวน์โหลดกราฟนี้ (PNG)</button>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>แผนที่ความร้อน: สภาพนักเตะทุกคนทุกนาที</h2>
+    <p class="mut">แต่ละแถวคือหนึ่งตำแหน่ง (รวมตัวสำรองที่ลงแทน) แต่ละช่องคือหนึ่งนาที สีเขียวเข้ม = แม่นยำสูง สีอ่อน = แม่นยำลดลง สีเหลือง = ใกล้ขีดวิกฤต สีแดง = เกินขีด เส้นฟ้า = นาทีที่เปลี่ยนตัว</p>
+    <div class="seg" style="margin-bottom:8px"><button id="hPlan" aria-pressed="true">ตามแผน</button><button id="hNo" aria-pressed="false">ไม่เปลี่ยนตัวเลย</button></div>
+    <div class="scroll"><canvas id="heat" height="420"></canvas></div>
+    <button class="btn small" id="bHeatPng" style="margin-top:8px">ดาวน์โหลดแผนที่ความร้อน (PNG)</button>
+  </div></div>
+
+  <div class="band" style="background:var(--card)"><div class="wrap">
+    <h2>ศักยภาพและความทนทานของนักเตะ</h2>
+    <p class="mut">คำนวณจากกรณีที่ทุกคนเล่นครบ 90 นาทีโดยไม่เปลี่ยนตัว เพื่อดูว่าแต่ละคน "ไปได้ไกลแค่ไหน"</p>
+    <div class="scroll"><table class="stack" id="tPot"></table></div>
+    <h3 style="margin-top:26px">ภาพรวมแต่ละแนว</h3>
+    <div class="lines" id="lines"></div>
+    <h3 style="margin-top:26px">ตัวสำรองพร้อมแค่ไหน</h3>
+    <div class="scroll"><table class="stack" id="tBenchR"></table></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>ดาวน์โหลดผลลัพธ์</h2>
+    <div class="dl">
+      <button class="btn pri" id="dXlsx"><b>Excel ครบทุกนาที</b><br><span class="small">แผน ศักยภาพ ค่ารายนาทีของทุกคน ข้อมูลที่กรอก และแหล่งอ้างอิง</span></button>
+      <button class="btn" id="dReport"><b>รายงานสรุป (.html)</b><br><span class="small">เปิดในเบราว์เซอร์แล้วสั่งพิมพ์เป็น PDF ได้</span></button>
+      <button class="btn" id="dPngAll"><b>รูปกราฟทั้งหมด (PNG)</b><br><span class="small">กราฟทีม แผนที่ความร้อน และสนาม</span></button>
+      <button class="btn" id="dTeam"><b>ไฟล์ทีม (.json)</b><br><span class="small">ไว้เปิดกลับมาแก้ไขภายหลัง</span></button>
+    </div>
+    <p class="small mut" id="dlNote"></p>
+  </div></div>
+</section>
+
+<!-- ================= LIBRARY ================= -->
+<section class="view" id="v-library"><div class="band"><div class="wrap">
+  <h2>คลังข้อมูลนักเตะตัวอย่าง พร้อมแหล่งอ้างอิง</h2>
+  <p style="max-width:80ch">ตัวเลขทุกค่ามาจาก <b>FotMob, Premier League ฤดูกาล 2025/2026 (ทั้งฤดูกาล)</b> แหล่งเดียวกันทั้งหมด เพื่อให้เปรียบเทียบกันได้อย่างยุติธรรม: ระยะวิ่งต่อ 90 นาทีจากตาราง <a href="https://www.fotmob.com/leagues/47/stats/season/27110/players/phys_tdc_per_90/premier-league">Distance per 90</a> และเปอร์เซ็นต์จ่ายบอลสำเร็จจากตาราง <a href="https://www.fotmob.com/leagues/47/stats/season/27110/players/accurate_pass/premier-league">Accurate passes</a> (เก็บข้อมูลเมื่อ ธ.ค. 2026) ชื่อสโมสรเป็นสโมสรที่เล่นในฤดูกาลนั้นตามความรู้ของผู้จัดทำ ไม่ได้มาจากตาราง ควรตรวจซ้ำก่อนอ้างอิง</p>
+  <div class="toolbar">
+    <input type="search" id="libQ" placeholder="ค้นหาชื่อหรือสโมสร" aria-label="ค้นหานักเตะ" style="flex:1;min-width:12em">
+    <select id="libPos" aria-label="กรองตามตำแหน่ง"><option value="">ทุกตำแหน่ง</option><option>GK</option><option>DEF</option><option>MID</option><option>FWD</option></select>
+    <label for="libTo" class="small" style="align-self:center">ใส่ไปที่:</label><select id="libTo"></select>
+  </div>
+  <div class="scroll"><table class="stack" id="tLib"></table></div>
+</div></div></section>
+
+<!-- ================= MODEL ================= -->
+<style>
+.eq{font-family:"IBM Plex Mono",ui-monospace,monospace;background:var(--card);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre;font-size:15px}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.chain span{background:var(--field);color:#fff;border-radius:10px;padding:10px 14px;font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600}.chain i{font-style:normal;font-size:22px;color:var(--acc)}
+</style>
+<section class="view" id="v-model"><div class="band"><div class="wrap" style="max-width:980px">
+  <h2>โมเดลทำงานอย่างไร (ฉบับเข้าใจง่าย)</h2>
+  <p>พัฒนาโดย <b>ชานน นนทรีย์ (Chanon Nonzee)</b> โปรแกรมนี้มาจากโครงงานคณิตศาสตร์ประยุกต์ "แบบจำลองโครงข่ายลูกโซ่สี่มิติ" ซึ่งมองความล้าของนักเตะเป็นโดมิโน 4 ตัวที่ล้มต่อกัน</p>
+  <div class="chain"><span>1 พลังงานลดลง</span><i>→</i><span>2 สมองตอบสนองช้าลง</span><i>→</i><span>3 เล่นพลาดมากขึ้น</span><i>→</i><span>4 เสี่ยงบาดเจ็บสูงขึ้น</span></div>
+  <h3>1. ความสด S(t)</h3>
+  <p>ลดลงตามความหนักของเกม I(t) คูณระยะวิ่ง W และฟื้นขึ้นเมื่อเกมช้าลง (ยิ่งเหนื่อยมากยิ่งฟื้นเร็ว) ระหว่างพักครึ่ง 15 นาทีฟื้นเพิ่มอีก</p>
+  <div class="eq">dS/dt = −η·I(t)·W + θ_rec·(1 − S)·(1 − I(t))</div>
+  <h3>2. เวลาตอบสนอง R(t)</h3>
+  <p>ยิ่งพลังงานเหลือน้อยและวิ่งมาก สมองยิ่งช้าลง และค่อย ๆ กลับสู่ค่าปกติ 250 ms ถ้าช้าลงถึง 295 ms (เพิ่ม 18%) ถือเป็นขีดวิกฤต</p>
+  <div class="eq">dR/dt = (α₀ / S)·W − β·(R − R₀)</div>
+  <h3>3. ความแม่นยำทางแท็กติก P(t)</h3>
+  <p>ยังสูงอยู่ตราบที่เวลาตอบสนองยังไม่ใกล้ขีดวิกฤต แล้วตกลงอย่างรวดเร็วเมื่อใกล้ถึง (ฟังก์ชันรูปตัว S ของ Hill) ค่าสูงสุดของแต่ละคนคือเปอร์เซ็นต์จ่ายบอลสำเร็จ</p>
+  <div class="eq">P = P_max / (1 + (R / R_crit)^γ)</div>
+  <h3>4. ความเสี่ยงบาดเจ็บสะสม H(t)</h3>
+  <p>สะสมเร็วขึ้นแบบทวีคูณเมื่อร่างกายล้าและสมองตอบสนองช้ากว่าขีดวิกฤต</p>
+  <div class="eq">dH/dt = k·(1 − S)·exp(θ_risk·(R − R_crit))</div>
+  <h3>การหาแผนที่ดีที่สุด</h3>
+  <p>เป้าหมายคือทำให้ผลรวมความแม่นยำของทั้งทีมทุกนาทีสูงที่สุด J = Σ ผู้เล่น Σ นาที P โดยต้องไม่ให้ใครมี R เกิน 295 ms หรือ H เกิน 0.10 เปลี่ยนตัวได้ไม่เกิน 5 คน ในช่วงนาทีที่กำหนด</p>
+  <p>โปรแกรมคำนวณแบบ Forward Euler ทีละ 1 นาที ทดลองทุกคู่ (ตัวจริง × ตัวสำรอง) ทุกนาทีที่เปลี่ยนได้ แล้วเลือกชุดคู่ที่ดีที่สุดแบบ <b>Assignment Problem</b> ด้วย Hungarian algorithm ซึ่งรับประกันคำตอบที่ดีที่สุดจริง (ตรวจแล้วว่าตรงกับการไล่ครบทุกแผน) ผลคำนวณตรงกับโค้ด Python ของโครงงานทุกหลักทศนิยม</p>
+  <h3>พารามิเตอร์ที่ใช้</h3>
+  <div class="scroll"><table class="stack" id="tParams"></table></div>
+  <h3 style="margin-top:24px">ข้อจำกัดที่ควรรู้</h3>
+  <ul>
+    <li>เปอร์เซ็นต์จ่ายบอลเป็นเพียงตัวแทนของความแม่นยำทางแท็กติก กองหน้ามักมีค่าต่ำกว่ากองหลังโดยธรรมชาติ จึงควรเทียบกันในตำแหน่งเดียวกัน</li>
+    <li>ค่า α₀ และ k ได้จากการสอบเทียบให้กองกลางที่วิ่ง 125 ม./นาที เล่นครบเกมแล้วแตะขีดวิกฤตพอดีตอนจบเกม ยังไม่ได้ทดสอบกับข้อมูลวัดจริงของนักเตะแต่ละคน</li>
+    <li>โมเดลไม่รู้สกอร์ ใบเหลือง การบาดเจ็บระหว่างเกม หรือแผนของคู่แข่ง ผลลัพธ์จึงเป็นแผนตั้งต้นสำหรับช่วยตัดสินใจ ไม่ใช่คำสั่ง</li>
+    <li>ระยะวิ่งต่อ 90 นาทีของแต่ละแหล่งข้อมูลนับต่างกันได้ (เช่น รวมหรือไม่รวมทดเวลา) ควรใช้แหล่งเดียวกันทั้งทีม</li>
+  </ul>
+  <h3>แหล่งอ้างอิง</h3>
+  <ul id="refs" class="small"></ul>
+</div></div></section>
+
+<style>footer{background:var(--field);color:#d8ecdf;font-size:14px}footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}</style>
+<footer><div class="wrap"><span>SubPlan 90 · เครื่องมือจากโครงงานคณิตศาสตร์ประยุกต์ แบบจำลองโครงข่ายลูกโซ่สี่มิติเพื่อหาเวลาเปลี่ยนตัวที่เหมาะสมที่สุด</span><span>ข้อมูลนักเตะตัวอย่าง: FotMob Premier League 2025/26</span><span style="flex-basis:100%">© 2026 ชานน นนทรีย์ (Chanon Nonzee) สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง หรือนำไปเผยแพร่โดยไม่ได้รับอนุญาตจากผู้พัฒนา</span></div></footer>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+// ===== Model engine (port of fatigue_model.py + optimizer) =====
+const T = 90;
+const DEF_P = {R0: 250, Rfac: 1.18, eta: 0.00015, thr: 0.02, a0: 0.003235013575376245, beta: 0.01,
+  gamma: 15, k: 0.006674391317395283, thrisk: 0.05, Hs: 0.10, Sfl: 0.05, ht: true, htLen: 15,
+  nSub: 5, tMin: 45, tMax: 85, Ihi: 0.80, Ilo: 0.35};
+const ROLE = {GK:'GK', CB:'CB', RB:'FB', LB:'FB', RWB:'FB', LWB:'FB', CDM:'CM', CM:'CM', CAM:'CM', RM:'W', LM:'W', RW:'W', LW:'W', ST:'ST'};
+const GROUP = {GK:'GK', CB:'DEF', RB:'DEF', LB:'DEF', RWB:'DEF', LWB:'DEF', CDM:'MID', CM:'MID', CAM:'MID',
+  RM:'MID', LM:'MID', RW:'FWD', LW:'FWD', ST:'FWD'};
+
+function intensity(style, p) {
+  const out = new Float64Array(T);
+  for (let t = 1; t <= T; t++) {
+    const m = (t - 1) % 45;
+    out[t - 1] = style === 'low' ? p.Ilo : style === 'high' ? p.Ihi
+      : style === 'press-late' ? (t > 60 ? p.Ihi : p.Ilo)
+      : (m < 15 || m >= 30) ? p.Ihi : p.Ilo;
+  }
+  return out;
+}
+
+// One position over the match. st/sb: {W (m/min), Pmax (0-1), S0 (0-1)}; tsub=0 → no sub
+function sim(st, sb, tsub, I, p, keep) {
+  const Rc = p.R0 * p.Rfac;
+  let S = st.S0, R = p.R0, H = 0, J = 0, mR = 0, mH = 0;
+  const A = keep ? {S: [], R: [], P: [], H: []} : null;
+  for (let t = 1; t <= T; t++) {
+    if (p.ht && t === 46) {
+      S = 1 - (1 - S) * (1 - p.thr) ** p.htLen;
+      R = p.R0 + (R - p.R0) * (1 - p.beta) ** p.htLen;
+    }
+    const on = tsub > 0 && t > tsub;
+    if (tsub > 0 && t === tsub + 1) { S = sb.S0; R = p.R0; H = 0; }
+    const W = on ? sb.W : st.W, Pm = on ? sb.Pmax : st.Pmax, i = I[t - 1];
+    const dS = -p.eta * i * W + p.thr * (1 - S) * (1 - i);
+    const dR = p.a0 / S * W - p.beta * (R - p.R0);
+    const dH = p.k * (1 - S) * Math.exp(p.thrisk * (R - Rc));
+    S = Math.min(1, Math.max(p.Sfl, S + dS)); R += dR; H += dH;
+    const P = Pm / (1 + (R / Rc) ** p.gamma);
+    J += P; if (R > mR) mR = R; if (H > mH) mH = H;
+    if (A) { A.S.push(S); A.R.push(R); A.P.push(P); A.H.push(H); }
+  }
+  return {J, mR, mH, ok: mR <= Rc && mH <= p.Hs, A};
+}
+
+// Hungarian algorithm (min cost), n rows ≤ m cols
+function hungarian(c) {
+  const n = c.length, m = c[0].length, INF = 1e18;
+  const u = new Array(n + 1).fill(0), v = new Array(m + 1).fill(0), pp = new Array(m + 1).fill(0), way = new Array(m + 1).fill(0);
+  for (let i = 1; i <= n; i++) {
+    pp[0] = i; let j0 = 0; const minv = new Array(m + 1).fill(INF), used = new Array(m + 1).fill(false);
+    do {
+      used[j0] = true; const i0 = pp[j0]; let d = INF, j1 = 0;
+      for (let j = 1; j <= m; j++) if (!used[j]) {
+        const cur = c[i0 - 1][j - 1] - u[i0] - v[j];
+        if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
+        if (minv[j] < d) { d = minv[j]; j1 = j; }
+      }
+      for (let j = 0; j <= m; j++) if (used[j]) { u[pp[j]] += d; v[j] -= d; } else minv[j] -= d;
+      j0 = j1;
+    } while (pp[j0] !== 0);
+    do { const j1 = way[j0]; pp[j0] = pp[j1]; j0 = j1; } while (j0);
+  }
+  const a = new Array(n).fill(-1);
+  for (let j = 1; j <= m; j++) if (pp[j]) a[pp[j] - 1] = j - 1;
+  return a;
+}
+
+const BIG = 1000;
+// starters/bench: [{name,pos,W,Pmax,S0,lock}] ; rule: 'group' | 'same' | 'any'
+function plan(starters, bench, I, p, rule) {
+  const nS = starters.length, nB = bench.length;
+  const base = starters.map(s => { const r = sim(s, null, 0, I, p); return {...r, score: r.J - BIG * !r.ok}; });
+  const pair = [];  // pair[s][b] = {gain, t, curve, lo, hi} | null
+  for (let s = 0; s < nS; s++) {
+    pair.push([]);
+    for (let b = 0; b < nB; b++) {
+      const A = starters[s], B = bench[b];
+      const ok = GROUP[A.pos] !== 'GK' && GROUP[B.pos] !== 'GK' && !A.lock && !B.lock &&
+        (rule === 'any' || (rule === 'same' ? A.pos === B.pos : rule === 'role' ? ROLE[A.pos] === ROLE[B.pos] : GROUP[A.pos] === GROUP[B.pos]));
+      if (!ok) { pair[s].push(null); continue; }
+      let best = -1e18, bt = 0; const curve = [];
+      for (let t = p.tMin; t <= p.tMax; t++) {
+        const r = sim(A, B, t, I, p), sc = r.J - BIG * !r.ok;
+        curve.push({t, dJ: r.J - base[s].J, ok: r.ok});
+        if (sc > best) { best = sc; bt = t; }
+      }
+      const peak = curve.find(c => c.t === bt).dJ;
+      const good = curve.filter(c => c.ok === curve.find(x => x.t === bt).ok && c.dJ >= peak - Math.max(0.5, Math.abs(peak) * 0.1)).map(c => c.t);
+      pair[s].push({gain: best - base[s].score, t: bt, curve, lo: Math.min(...good), hi: Math.max(...good)});
+    }
+  }
+  // exact: every bench subset of size ≤ nSub, Hungarian on each (bench rows × starter cols)
+  let bestVal = 0, bestPairs = [];
+  const K = Math.min(p.nSub, nB);
+  for (let mask = 1; mask < (1 << nB); mask++) {
+    const rows = []; for (let b = 0; b < nB; b++) if (mask >> b & 1) rows.push(b);
+    if (rows.length > K || rows.length > nS) continue;
+    const cost = rows.map(b => starters.map((_, s) => pair[s][b] ? -pair[s][b].gain : 1e9));
+    const a = hungarian(cost);
+    let val = 0, ps = [], valid = true;
+    rows.forEach((b, i) => { const s = a[i], q = pair[s][b]; if (!q || q.gain <= 1e-9) valid = false; else { val += q.gain; ps.push([s, b]); } });
+    if (valid && val > bestVal + 1e-9) { bestVal = val; bestPairs = ps; }
+  }
+  const subOf = {}; bestPairs.forEach(([s, b]) => subOf[s] = {b, ...pair[s][b]});
+  const rows = starters.map((A, s) => {
+    const q = subOf[s], r = sim(A, q ? bench[q.b] : null, q ? q.t : 0, I, p, true);
+    return {s, sub: q || null, run: r, nosub: sim(A, null, 0, I, p, true)};
+  });
+  return {base, pair, rows, J: rows.reduce((a, r) => a + r.run.J, 0), J0: base.reduce((a, r) => a + r.J, 0)};
+}
+
+
+
+</script>
+<script>
+{
+// ---------- sourced library: [name, club(2025/26), pos, km per 90, pass %] — FotMob PL 2025/26 ----------
+const LIB = [
+['David Raya','Arsenal','GK',6.6,64.8],['Alisson Becker','Liverpool','GK',5.2,79.0],['Gianluigi Donnarumma','Man City','GK',5.2,80.3],['Jordan Pickford','Everton','GK',5.4,61.6],['Bart Verbruggen','Brighton','GK',5.7,76.0],
+['William Saliba','Arsenal','CB',10.3,92.9],['Gabriel','Arsenal','CB',10.5,88.2],['Virgil van Dijk','Liverpool','CB',9.0,89.0],['Ibrahima Konaté','Liverpool','CB',9.1,89.6],['Rúben Dias','Man City','CB',11.4,93.0],['Cristian Romero','Tottenham','CB',9.1,87.3],['Micky van de Ven','Tottenham','CB',9.5,90.5],['Trevoh Chalobah','Chelsea','CB',10.0,93.0],
+['Jurriën Timber','Arsenal','RB',10.2,85.3],['Reece James','Chelsea','RB',10.6,89.0],['Malo Gusto','Chelsea','RB',11.0,86.8],['Pedro Porro','Tottenham','RB',10.5,75.0],['Matheus Nunes','Man City','RB',10.8,89.1],['Diogo Dalot','Man United','RB',10.5,85.0],
+['Piero Hincapié','Arsenal','LB',11.1,88.9],['Miloš Kerkez','Liverpool','LB',10.8,85.3],['Marc Cucurella','Chelsea','LB',10.9,87.8],["Nico O'Reilly",'Man City','LB',11.3,86.2],['Lewis Hall','Newcastle','LB',11.4,85.2],
+['Martín Zubimendi','Arsenal','CDM',11.7,87.3],['Moisés Caicedo','Chelsea','CDM',10.3,91.7],['Ryan Gravenberch','Liverpool','CDM',10.4,88.9],['Casemiro','Man United','CDM',10.8,81.3],['Elliot Anderson','Nottingham Forest','CDM',11.4,85.5],['Granit Xhaka','Sunderland','CDM',11.4,83.7],
+['Declan Rice','Arsenal','CM',11.4,87.3],['Bernardo Silva','Man City','CM',12.4,90.2],['Enzo Fernández','Chelsea','CM',11.4,86.0],['Alexis Mac Allister','Liverpool','CM',11.4,86.6],['Dominik Szoboszlai','Liverpool','CM',11.0,87.7],['Sandro Tonali','Newcastle','CM',11.9,84.4],['Bruno Guimarães','Newcastle','CM',12.2,86.1],['Curtis Jones','Liverpool','CM',11.5,91.6],
+['Bruno Fernandes','Man United','CAM',11.2,82.2],['Florian Wirtz','Liverpool','CAM',12.0,84.5],['Phil Foden','Man City','CAM',12.8,88.2],['Rayan Cherki','Man City','CAM',11.8,86.5],['Cole Palmer','Chelsea','CAM',10.5,85.7],['Eberechi Eze','Arsenal','CAM',10.5,84.8],['Morgan Rogers','Aston Villa','CAM',11.2,74.6],
+['Bukayo Saka','Arsenal','RW',10.5,76.7],['Mohamed Salah','Liverpool','RW',10.1,76.9],['Bryan Mbeumo','Man United','RW',10.7,79.0],['Jarrod Bowen','West Ham','RW',10.5,73.8],
+['Jérémy Doku','Man City','LW',10.2,82.9],['Cody Gakpo','Liverpool','LW',10.4,78.5],['Leandro Trossard','Arsenal','LW',11.0,77.0],['Anthony Gordon','Newcastle','LW',10.2,81.8],['Matheus Cunha','Man United','LW',10.0,80.5],
+['Erling Haaland','Man City','ST',10.3,65.6],['Viktor Gyökeres','Arsenal','ST',11.5,62.4],['Ollie Watkins','Aston Villa','ST',10.3,72.7],['Hugo Ekitiké','Liverpool','ST',11.3,76.8],['João Pedro','Chelsea','ST',10.4,75.3],['Nick Woltemade','Newcastle','ST',10.9,76.3]];
+const OWNER = '© 2026 Chanon Nonzee (ชานน นนทรีย์)';
+const SRC_DIST = 'https://www.fotmob.com/leagues/47/stats/season/27110/players/phys_tdc_per_90/premier-league';
+const SRC_PASS = 'https://www.fotmob.com/leagues/47/stats/season/27110/players/accurate_pass/premier-league';
+const libMap = new Map(LIB.map(r => [r[0].toLowerCase(), r]));
+
+const FM = {
+'433': {n:'4-3-3', s:[['GK',50,93],['RB',86,72],['CB',62,78],['CB',38,78],['LB',14,72],['CDM',50,60],['CM',72,48],['CM',28,48],['RW',84,24],['ST',50,15],['LW',16,24]],
+  note:'แผนบุกที่เน้นความกว้าง ปีกสองข้างและแบ็กต้องวิ่งขึ้นลงตลอดเกม กองกลาง 3 คนต้องคุมพื้นที่กว้าง โดยเฉพาะกองกลางตัวรับคนเดียวที่ต้องปิดช่องหน้าแนวรับ ตำแหน่งที่มักล้าก่อน: กองกลางตัวกลางทั้งสองคนและปีก การเปลี่ยนตัวที่ได้ผลมักเป็นปีกหรือกองกลางสดใหม่ช่วงครึ่งหลัง เพื่อรักษาความเข้มข้นของการเพรส'},
+'4231': {n:'4-2-3-1', s:[['GK',50,93],['RB',86,72],['CB',62,78],['CB',38,78],['LB',14,72],['CDM',62,60],['CDM',38,60],['RW',84,32],['CAM',50,36],['LW',16,32],['ST',50,15]],
+  note:'สมดุลระหว่างรุกและรับ มีกองกลางตัวรับสองคนคอยคุ้มกันแนวหลัง เพลย์เมกเกอร์ (CAM) และปีกสองข้างเป็นตัวสร้างสรรค์เกม กองหน้าตัวเป้าต้องวิ่งไล่บอลคนเดียว ตำแหน่งที่มักล้าก่อน: CAM ปีก และกองหน้าคนเดียวในเกมที่เพรสหนัก'},
+'442': {n:'4-4-2', s:[['GK',50,93],['RB',86,72],['CB',62,78],['CB',38,78],['LB',14,72],['RM',86,46],['CM',60,52],['CM',40,52],['LM',14,46],['ST',60,18],['ST',40,18]],
+  note:'แผนคลาสสิก โครงสร้างชัดเจน สองแนวสี่คนช่วยกันปิดพื้นที่ กองกลางตัวริม (RM/LM) ต้องทั้งเติมเกมรุกและถอยมาช่วยรับ จึงเป็นตำแหน่งที่วิ่งหนักที่สุด กองกลางคู่กลางต้องสู้กับกองกลางคู่แข่งที่อาจมีจำนวนมากกว่า ตำแหน่งที่มักล้าก่อน: กองกลางตัวริมและกองกลางคู่กลาง'},
+'352': {n:'3-5-2', s:[['GK',50,93],['CB',72,78],['CB',50,80],['CB',28,78],['RWB',90,52],['CM',68,50],['CDM',50,60],['CM',32,50],['LWB',10,52],['ST',60,18],['ST',40,18]],
+  note:'เซ็นเตอร์ฮาล์ฟสามคนทำให้แนวรับแน่น วิงแบ็กสองข้างต้องครองความกว้างของสนามทั้งเส้นเพียงลำพัง จึงเป็นตำแหน่งที่วิ่งหนักที่สุดในแผน กองกลางสามคนได้เปรียบเชิงจำนวนตรงกลาง ตำแหน่งที่มักล้าก่อน: วิงแบ็ก ควรมีตัวสำรองสายนี้ที่พร้อมลงเสมอ'},
+'343': {n:'3-4-3', s:[['GK',50,93],['CB',72,78],['CB',50,80],['CB',28,78],['RWB',90,50],['CM',62,54],['CM',38,54],['LWB',10,50],['RW',80,22],['ST',50,15],['LW',20,22]],
+  note:'แผนรุกเต็มรูปแบบ มีตัวรุกสามคนข้างหน้าและวิงแบ็กเติมเกม แต่กองกลางเหลือเพียงสองคนที่ต้องวิ่งคุมพื้นที่กว้างมาก ตำแหน่งที่มักล้าก่อน: กองกลางคู่กลางและวิงแบ็ก เหมาะกับทีมที่มีกองกลางวิ่งทนเป็นพิเศษ'},
+'532': {n:'5-3-2', s:[['GK',50,93],['RWB',90,66],['CB',70,80],['CB',50,82],['CB',30,80],['LWB',10,66],['CM',70,52],['CDM',50,58],['CM',30,52],['ST',60,20],['ST',40,20]],
+  note:'แผนตั้งรับแน่น มีกองหลังห้าคน เหมาะกับเกมที่ต้องการรักษาสกอร์หรือเจอคู่แข่งที่แข็งกว่า กองกลางสามคนต้องวิ่งปิดพื้นที่ด้านหน้า กองหน้าสองคนต้องไล่บอลและเล่นสวนกลับ ตำแหน่งที่มักล้าก่อน: กองกลางสามคนและวิงแบ็กเมื่อทีมต้องขึ้นเกม'},
+'4141': {n:'4-1-4-1', s:[['GK',50,93],['RB',86,72],['CB',62,78],['CB',38,78],['LB',14,72],['CDM',50,62],['RM',86,42],['CM',62,46],['CM',38,46],['LM',14,42],['ST',50,15]],
+  note:'แผนคุมพื้นที่ตรงกลาง กองกลางตัวรับคนเดียวยืนหน้ากองหลัง มีกองกลางสี่คนเป็นกำแพงชั้นที่สอง กองหน้าคนเดียวต้องทำงานหนักมากทั้งไล่บอลและพักบอล ตำแหน่งที่มักล้าก่อน: กองหน้าตัวเป้า และกองกลางตัวริมเมื่อเพรสสูง'}};
+const STYLE_NOTE = {dynamic:'ความหนักสูง (I = 0.80) ช่วง 15 นาทีแรกและ 15 นาทีท้ายของแต่ละครึ่ง ช่วงกลางครึ่งเบาลง (I = 0.35) ใกล้เคียงเกมจริงมากที่สุด',
+  high:'เพรสสูงตลอดเกม (I = 0.80) ทุกคนล้าเร็วมาก โมเดลมักชี้ว่าโควตา 5 คนไม่พอจะทำให้ทุกคนปลอดภัย',
+  low:'คุมจังหวะ ต่อบอลสั้น (I = 0.35) ทั้งเกม นักเตะส่วนใหญ่เล่นครบ 90 นาทีได้',
+  'press-late':'เล่นเบา (I = 0.35) จนถึงนาทีที่ 60 แล้วเร่งเพรสสูง (I = 0.80) ช่วงท้ายเกม เหมาะกับทีมที่ต้องไล่ตีเสมอ'};
+const STYLE_NAME = {dynamic:'สลับจังหวะ', high:'เพรสซิ่งสูงทั้งเกม', low:'คุมเกม', 'press-late':'เร่งเครื่องหลังนาทีที่ 60'};
+const POS_TH = {GK:'ผู้รักษาประตู',CB:'เซ็นเตอร์ฮาล์ฟ',RB:'แบ็กขวา',LB:'แบ็กซ้าย',RWB:'วิงแบ็กขวา',LWB:'วิงแบ็กซ้าย',CDM:'กองกลางตัวรับ',CM:'กองกลาง',CAM:'กองกลางตัวรุก',RM:'กองกลางริมขวา',LM:'กองกลางริมซ้าย',RW:'ปีกขวา',LW:'ปีกซ้าย',ST:'กองหน้า'};
+const LINE_TH = {DEF:'แนวรับ', MID:'แดนกลาง', FWD:'แนวรุก', GK:'ผู้รักษาประตู'};
+const POSL = Object.keys(POS_TH);
+
+const SAMPLES = {
+ allstar: {name:'Premier League All-Stars 2025/26', fm:'433', xi:['Alisson Becker','Reece James','William Saliba','Virgil van Dijk','Miloš Kerkez','Moisés Caicedo','Declan Rice','Bernardo Silva','Mohamed Salah','Erling Haaland','Jérémy Doku'],
+   bench:[['Rúben Dias','CB'],['Malo Gusto','RB'],['Martín Zubimendi','CDM'],['Phil Foden','CAM'],['Dominik Szoboszlai','CM'],['Bukayo Saka','RW'],['Viktor Gyökeres','ST']]},
+ mix4231: {name:'Big Six Mix 2025/26 (4-2-3-1)', fm:'4231', xi:['David Raya','Pedro Porro','Rúben Dias','Gabriel','Marc Cucurella','Declan Rice','Ryan Gravenberch','Bukayo Saka','Cole Palmer','Cody Gakpo','Ollie Watkins'],
+   bench:[['Micky van de Ven','CB'],['Matheus Nunes','RB'],['Enzo Fernández','CM'],['Florian Wirtz','CAM'],['Bryan Mbeumo','RW'],['Hugo Ekitiké','ST'],['João Pedro','ST']]},
+ arsenal: {name:'Arsenal 2025/26 (ตัวจริง 11 คน ตัวสำรองจากทีมอื่น)', fm:'433', xi:['David Raya','Jurriën Timber','William Saliba','Gabriel','Piero Hincapié','Martín Zubimendi','Declan Rice','Eberechi Eze','Bukayo Saka','Viktor Gyökeres','Leandro Trossard'],
+   bench:[['Trevoh Chalobah','CB'],['Lewis Hall','LB'],['Curtis Jones','CM'],['Elliot Anderson','CDM'],['Anthony Gordon','LW']]}};
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1), pc = x => Math.round(x * 100) + '%';
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 3200); };
+const css = v => getComputedStyle(document.body).getPropertyValue(v).trim();
+const shortName = n => { const w = String(n).trim().split(/\s+/); return n.length <= 11 ? n : w.length > 1 ? (w[w.length - 2].toLowerCase() === 'van' || w[w.length-2].toLowerCase()==='de' ? w.slice(-2).join(' ') : w[w.length - 1]) : n.slice(0, 11); };
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : NaN; };
+const POS_FALLBACK = {RWB:'RB', LWB:'LB', RM:'RW', LM:'LW'};
+function typical(pos) {
+  let r = LIB.filter(x => x[2] === (POS_FALLBACK[pos] || pos));
+  if (r.length < 3) r = LIB.filter(x => GROUP[x[2]] === GROUP[pos]);
+  return {km: Math.round(median(r.map(x => x[3])) * 10) / 10, pass: Math.round(median(r.map(x => x[4])) * 10) / 10};
+}
+
+// ---------- state ----------
+const KEY = 'subplan90-v2';
+const blank = pos => ({name:'', pos, km:'', pass:'', fresh:100, lock:false});
+function fromLib(name, pos) { const r = libMap.get(name.toLowerCase()); return {name: r ? r[0] : name, pos: pos || (r ? r[2] : 'CM'), km: r ? r[3] : '', pass: r ? r[4] : '', fresh:100, lock:false}; }
+function sampleState(key) {
+  const S = SAMPLES[key];
+  return {team: S.name, fm: S.fm, starters: S.xi.map((n, i) => fromLib(n, FM[S.fm].s[i][0])), bench: S.bench.map(([n, p]) => fromLib(n, p)),
+    set: {style:'dynamic', nSub:5, rule:'role', tMin:45, tMax:85, ht:true}, adv: {}, src: key};
+}
+let st;
+try { st = JSON.parse(localStorage.getItem(KEY)); } catch (e) { st = null; }
+if (!st || !st.starters || st.starters.length !== 11) st = sampleState('allstar');
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+const ADV = [['R0','เวลาตอบสนองพื้นฐาน (ms)','ค่าปกติของคนที่ยังสด','ms'],['Rfac','ขีดวิกฤตเท่าของ R₀','1.18 = ช้าลง 18% (R_crit = 295 ms)','เท่า'],
+ ['eta','η อัตราการใช้พลังงาน','ยิ่งมาก ความสดยิ่งลดเร็ว','1/ม.'],['thr','θ_rec อัตราฟื้นตัว','ยิ่งมาก ยิ่งฟื้นเร็วตอนเกมช้า','1/นาที'],
+ ['a0','α₀ ความล้าทางสมอง (สอบเทียบ)','ยิ่งมาก เวลาตอบสนองยิ่งช้าลงเร็ว','ms/ม.'],['beta','β อัตราฟื้นตัวของสมอง','ยิ่งมาก ยิ่งกลับสู่ปกติเร็ว','1/นาที'],
+ ['gamma','γ ความชันของความแม่นยำ','ยิ่งมาก ความแม่นยำยิ่งร่วงเร็วใกล้ขีดวิกฤต','-'],['k','k ความเสี่ยงพื้นฐาน (สอบเทียบ)','ยิ่งมาก ความเสี่ยงสะสมเร็ว','1/นาที'],
+ ['thrisk','θ_risk ความไวของความเสี่ยง','ยิ่งมาก ความเสี่ยงพุ่งเร็วเมื่อเกินขีด','1/ms'],['Hs','H_safe เพดานความเสี่ยง','เกินค่านี้ถือว่าไม่ปลอดภัย','-'],
+ ['Ihi','ความหนักช่วงบีบเกม','ใช้กับสไตล์ที่มีช่วงเพรส','0–1'],['Ilo','ความหนักช่วงคุมเกม','ใช้ช่วงเกมช้า','0–1']];
+
+function params() {
+  const p = {...DEF_P};
+  for (const [k] of ADV) if (st.adv[k] !== undefined && st.adv[k] !== '' && isFinite(+st.adv[k])) p[k] = +st.adv[k];
+  Object.assign(p, {nSub: +st.set.nSub, tMin: +st.set.tMin, tMax: +st.set.tMax, ht: !!st.set.ht});
+  if (!(p.tMin >= 1)) p.tMin = 45; if (!(p.tMax > p.tMin)) p.tMax = Math.min(89, p.tMin + 1);
+  return p;
+}
+function toModel(x, i, isBench) {
+  const t = typical(x.pos);
+  const km = x.km === '' || !isFinite(+x.km) ? t.km : +x.km, pass = x.pass === '' || !isFinite(+x.pass) ? t.pass : +x.pass;
+  const fr = x.fresh === '' || !isFinite(+x.fresh) ? 100 : +x.fresh;
+  return {name: x.name || (isBench ? 'สำรอง #' + (i + 1) : 'ตัวจริง #' + (i + 1)), pos: x.pos, W: km * 1000 / 90, Pmax: pass / 100, S0: Math.min(1, Math.max(0.3, fr / 100)), lock: !!x.lock, km, pass, fresh: fr};
+}
+
+// ---------- compute ----------
+let R = null, M = null;
+function compute() {
+  const p = params();
+  const S = st.starters.map((x, i) => toModel(x, i, false)), B = st.bench.map((x, i) => toModel(x, i, true));
+  const I = intensity(st.set.style, p);
+  const res = plan(S, B, I, p, st.set.rule);
+  M = {p, S, B, I, Rc: p.R0 * p.Rfac};
+  R = res;
+  renderAll();
+}
+let timer; const later = () => { persist(); clearTimeout(timer); timer = setTimeout(compute, 250); };
+
+// ---------- analysis helpers ----------
+const firstIdx = (a, f) => { for (let i = 0; i < a.length; i++) if (f(a[i], i)) return i + 1; return 0; };
+function profile(row) {
+  const A = row.nosub.A, Rc = M.Rc;
+  const crit = firstIdx(A.R, r => r > Rc), risk = firstIdx(A.H, h => h > M.p.Hs);
+  const tired = firstIdx(A.P, x => x < A.P[0] * 0.9);
+  const endur = Math.max(0, Math.min(100, 100 * (Rc - A.R[89]) / (Rc - M.p.R0)));
+  return {crit, risk, tired, S90: A.S[89], R90: A.R[89], P0: A.P[0], P90: A.P[89], Hmax: Math.max(...A.H), endur, ok: row.nosub.ok};
+}
+function verdict(s, pr) {
+  if (GROUP[s.pos] === 'GK') return ['ok', 'ผู้รักษาประตู ภาระงานต่ำ เล่นครบเกม'];
+  if (!pr.ok) return ['bad', 'ต้องเปลี่ยนก่อนนาทีที่ ' + Math.min(...[pr.crit, pr.risk].filter(Boolean))];
+  if (pr.R90 > 0.97 * M.Rc) return ['warn', 'เล่นครบได้ แต่ท้ายเกมใกล้ขีดวิกฤต'];
+  if (pr.tired && pr.tired < 75) return ['warn', 'เล่นครบได้ ประสิทธิภาพเริ่มตกหลังนาทีที่ ' + pr.tired];
+  return ['ok', 'เล่นครบ 90 นาทีได้สบาย'];
+}
+function subStory(r) {
+  const s = M.S[r.s], b = M.B[r.sub.b], pr = profile(r), t = r.sub.t;
+  const dJ = r.sub.curve.find(c => c.t === t).dJ, St = r.nosub.A.S[t - 1];
+  const parts = [];
+  if (!pr.ok) {
+    const bits = [];
+    if (pr.crit) bits.push('เวลาตอบสนองจะช้าเกินขีดวิกฤต (' + Math.round(M.Rc) + ' ms) ตั้งแต่นาทีที่ ' + pr.crit);
+    if (pr.risk) bits.push('ความเสี่ยงบาดเจ็บสะสมจะเกินเพดานตั้งแต่นาทีที่ ' + pr.risk);
+    parts.push('ถ้าให้ ' + s.name + ' เล่นครบ 90 นาที ' + bits.join(' และ') + ' จึงต้องเปลี่ยนเพื่อความปลอดภัย');
+  } else parts.push(s.name + ' ยังอยู่ในเกณฑ์ปลอดภัย แต่ความแม่นยำจะลดจาก ' + pc(pr.P0) + ' ตอนต้นเกม เหลือ ' + pc(pr.P90) + ' ตอนจบเกม');
+  parts.push('ณ นาทีที่ ' + t + ' ' + s.name + ' เหลือความสด ' + pc(St) + ' การส่ง ' + b.name + ' (จ่ายบอลสำเร็จ ' + f1(b.pass) + '%, วิ่ง ' + f1(b.km) + ' กม./เกม) ลงไป' +
+    (dJ >= 0 ? ' ทำให้คะแนนทีมเพิ่มขึ้น +' + f1(dJ) + ' เทียบเท่ากับตำแหน่งนี้แม่นยำขึ้นเฉลี่ย ' + f1(dJ / (90 - t) * 100) + ' จุดเปอร์เซ็นต์ทุกนาทีหลังเปลี่ยนตัว'
+      : ' แม้คะแนนทีมจะลดลง ' + f1(-dJ) + ' เพราะตัวสำรองฝีมือต่ำกว่า แต่จำเป็นเพื่อไม่ให้เกินขีดปลอดภัย'));
+  return {txt: parts, dJ, forced: !pr.ok};
+}
+
+// ---------- pitch (SVG) ----------
+function stamColor(S) { return S >= 0.8 ? '#22a35a' : S >= 0.65 ? '#8cc63f' : S >= 0.5 ? '#f2b705' : '#e5342b'; }
+function pitchSVG(minute, mode) {
+  const f = FM[st.fm], i = minute - 1;
+  const tokens = R.rows.map((r, k) => {
+    const [pos, x, y] = f.s[k]; const run = mode === 'no' ? r.nosub : r.run;
+    const on = mode !== 'no' && r.sub && minute > r.sub.t;
+    const who = on ? M.B[r.sub.b] : M.S[k];
+    const S = run.A.S[i], Rv = run.A.R[i], H = run.A.H[i];
+    const over = Rv > M.Rc || H > M.p.Hs, near = !over && Rv > 0.97 * M.Rc;
+    const X = x * 0.68, Y = y * 1.05;
+    return `<g><circle cx="${X}" cy="${Y}" r="4.3" fill="${stamColor(S)}" stroke="${on ? '#5aa9ff' : over ? '#ff2d20' : near ? '#ffd23f' : '#ffffff'}" stroke-width="${on || over || near ? 1.1 : 0.6}"/>
+      <text x="${X}" y="${Y + 1.2}" text-anchor="middle" font-size="3" font-weight="700" fill="#0b1f15">${Math.round(S * 100)}</text>
+      <text x="${X}" y="${Y + 8}" text-anchor="middle" font-size="2.7" font-weight="600" fill="#fff" stroke="#0b3a24" stroke-width="0.7" paint-order="stroke">${esc(shortName(who.name))}</text>
+      <text x="${X}" y="${Y - 5.4}" text-anchor="middle" font-size="2.1" fill="#d7f0e0">${pos}</text></g>`;
+  }).join('');
+  const stripes = Array.from({length: 7}, (_, k) => `<rect x="0" y="${k * 15}" width="68" height="7.5" fill="#ffffff0d"/>`).join('');
+  return `<svg viewBox="-2 -2 72 109" width="100%" style="display:block;max-height:560px" role="img" aria-label="สนามแสดงความสดของนักเตะนาทีที่ ${minute}" font-family="Kanit, IBM Plex Sans Thai, sans-serif" xmlns="http://www.w3.org/2000/svg">
+    <rect x="-2" y="-2" width="72" height="109" rx="3" fill="#0e6b40"/>${stripes}
+    <g fill="none" stroke="#ffffffb3" stroke-width="0.35"><rect x="0" y="0" width="68" height="105"/><line x1="0" y1="52.5" x2="68" y2="52.5"/><circle cx="34" cy="52.5" r="9.15"/>
+    <rect x="13.84" y="0" width="40.32" height="16.5"/><rect x="24.84" y="0" width="18.32" height="5.5"/><rect x="13.84" y="88.5" width="40.32" height="16.5"/><rect x="24.84" y="99.5" width="18.32" height="5.5"/>
+    <path d="M26.7 16.5a9.15 9.15 0 0 0 14.6 0M26.7 88.5a9.15 9.15 0 0 1 14.6 0"/></g>${tokens}<text x="67" y="106.3" text-anchor="end" font-size="1.9" fill="#ffffff99">© Chanon Nonzee · SubPlan 90</text></svg>`;
+}
+
+// ---------- rendering ----------
+const views = ['home', 'guide', 'team', 'setup', 'results', 'library', 'model'];
+function route() {
+  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+  views.forEach(x => $('#v-' + x).classList.toggle('on', x === v));
+  document.querySelectorAll('#nav a').forEach(a => { if (a.getAttribute('href') === '#' + v) { a.setAttribute('aria-current', 'page'); const n = $('#nav'); n.scrollLeft = a.offsetLeft - n.offsetLeft - 16; } else a.removeAttribute('aria-current'); });
+  if (v === 'results' && R) { drawHeat(); charts(); }
+  window.scrollTo(0, 0);
+}
+
+function renderTeam() {
+  $('#fmLabel').textContent = 'แผน ' + FM[st.fm].n;
+  $('#teamName').value = st.team || '';
+  const hdr = (b) => `<thead><tr><th>ตำแหน่ง</th><th>ชื่อนักเตะ</th><th title="กิโลเมตรเฉลี่ยต่อ 90 นาที">ระยะวิ่ง (กม./90)</th><th title="เปอร์เซ็นต์จ่ายบอลสำเร็จ">จ่ายบอลสำเร็จ (%)</th><th>ความสดก่อนเกม (%)</th><th>${b ? 'ไม่ส่งลง' : 'ห้ามเปลี่ยน'}</th>${b ? '<th></th>' : ''}</tr></thead>`;
+  const row = (x, i, g) => {
+    const t = typical(x.pos);
+    const posCell = g === 's' ? `<span class="pos" title="${esc(POS_TH[x.pos])}">${x.pos}</span>`
+      : `<select data-g="b" data-i="${i}" data-f="pos" aria-label="ตำแหน่งตัวสำรอง ${i + 1}">${POSL.map(p => `<option ${p === x.pos ? 'selected' : ''}>${p}</option>`).join('')}</select>`;
+    return `<tr><td>${posCell}</td>
+      <td><input type="text" list="libList" value="${esc(x.name)}" data-g="${g}" data-i="${i}" data-f="name" placeholder="พิมพ์ชื่อ" aria-label="ชื่อ"></td>
+      <td><input type="number" step="0.1" value="${esc(x.km)}" data-g="${g}" data-i="${i}" data-f="km" placeholder="${t.km}" aria-label="ระยะวิ่ง"></td>
+      <td><input type="number" step="0.1" value="${esc(x.pass)}" data-g="${g}" data-i="${i}" data-f="pass" placeholder="${t.pass}" aria-label="จ่ายบอลสำเร็จ"></td>
+      <td><input type="number" step="1" value="${esc(x.fresh)}" data-g="${g}" data-i="${i}" data-f="fresh" aria-label="ความสด"></td>
+      <td><input type="checkbox" class="chk" ${x.lock ? 'checked' : ''} data-g="${g}" data-i="${i}" data-f="lock" aria-label="ล็อก"></td>
+      ${g === 'b' ? `<td><button class="btn small" data-del="${i}" aria-label="ลบตัวสำรอง">ลบ</button></td>` : ''}</tr>`;
+  };
+  $('#tStart').innerHTML = hdr(false) + '<tbody>' + st.starters.map((x, i) => row(x, i, 's')).join('') + '</tbody>';
+  $('#tBench').innerHTML = hdr(true) + '<tbody>' + st.bench.map((x, i) => row(x, i, 'b')).join('') + '</tbody>';
+  $('#bAddBench').disabled = st.bench.length >= 7;
+  $('#teamSrc').textContent = st.src && SAMPLES[st.src] ? 'ทีมตัวอย่างนี้ใช้ข้อมูลจาก FotMob Premier League 2025/26 ดูแหล่งอ้างอิงที่หน้า "คลังนักเตะ" ช่องที่เว้นว่างจะใช้ค่ามาตรฐานของตำแหน่ง (ตัวเลขสีจาง)' : 'ช่องที่เว้นว่างจะใช้ค่ามาตรฐานของตำแหน่ง (ตัวเลขสีจางในช่อง) จนกว่าคุณจะกรอก';
+  validate();
+}
+function validate() {
+  document.querySelectorAll('.tin input[type=number]').forEach(el => {
+    const v = el.value === '' ? null : +el.value, f = el.dataset.f;
+    const bad = v !== null && (f === 'km' ? v < 3 || v > 14.5 : f === 'pass' ? v < 30 || v > 100 : v < 50 || v > 100);
+    el.classList.toggle('bad-in', bad);
+  });
+}
+
+function renderSetup() {
+  $('#fms').innerHTML = Object.entries(FM).map(([k, f]) => `<button class="fm" data-fm="${k}" aria-pressed="${k === st.fm}">
+    <svg viewBox="0 0 68 70" aria-hidden="true"><rect width="68" height="70" rx="4" fill="#0e6b40"/><line x1="0" y1="35" x2="68" y2="35" stroke="#ffffff80" stroke-width="0.6"/>${f.s.map(([p, x, y]) => `<circle cx="${x * 0.68}" cy="${y * 0.66 + 2}" r="3" fill="${GROUP[p] === 'GK' ? '#ffd23f' : '#fff'}"/>`).join('')}</svg>${f.n}</button>`).join('');
+  const f = FM[st.fm];
+  const by = {}; f.s.forEach(([p]) => by[GROUP[p]] = (by[GROUP[p]] || 0) + 1);
+  $('#fmNote').innerHTML = `<h3>แผน ${f.n}</h3><p>${esc(f.note)}</p><p class="small mut">ตำแหน่งในแผน: ${f.s.map(([p]) => p).join(' · ')}<br>แนวรับ ${by.DEF} · แดนกลาง ${by.MID} · แนวรุก ${by.FWD} คน เมื่อเปลี่ยนแผน นักเตะตัวจริงจะย้ายตามลำดับช่อง ตรวจตำแหน่งในหน้า "1 ข้อมูลทีม" อีกครั้ง</p>`;
+  $('#sStyle').value = st.set.style; $('#sNsub').value = st.set.nSub; $('#sRule').value = st.set.rule;
+  $('#sTmin').value = st.set.tMin; $('#sTmax').value = st.set.tMax; $('#sHt').value = st.set.ht ? '1' : '0';
+  $('#styleNote').textContent = STYLE_NOTE[st.set.style];
+  $('#adv').innerHTML = ADV.map(([k, n, d, u]) => `<div><label for="a-${k}">${n}</label><input type="number" step="any" id="a-${k}" data-adv="${k}" value="${st.adv[k] ?? DEF_P[k]}"><span class="small mut">${d} · หน่วย ${u} · ค่าเริ่มต้น ${DEF_P[k]}</span></div>`).join('');
+}
+
+function renderResults() {
+  const n = R.rows.filter(r => r.sub).length, gain = (R.J / R.J0 - 1) * 100;
+  const viol0 = R.rows.filter(r => !r.nosub.ok).length, viol1 = R.rows.filter(r => !r.run.ok).length;
+  $('#rTitle').textContent = n ? `เปลี่ยน ${n} คน ความแม่นยำรวมของทีมเพิ่มขึ้น ${f1(gain)}%` : 'ทีมนี้ไม่จำเป็นต้องเปลี่ยนตัว';
+  $('#rSub').textContent = `${st.team || 'ทีมของคุณ'} · แผน ${FM[st.fm].n} · สไตล์เกม: ${STYLE_NAME[st.set.style]} · เปลี่ยนได้สูงสุด ${st.set.nSub} คน ระหว่างนาที ${M.p.tMin}–${M.p.tMax}` +
+    (viol1 ? ` · คำเตือน: ยังมีนักเตะ ${viol1} คนที่เกินขีดปลอดภัยแม้เปลี่ยนตัวตามแผนแล้ว` : '');
+  $('#rKpi').innerHTML = [[f1(R.J), 'คะแนนทีมตามแผน (J)'], [f1(R.J0), 'คะแนนทีมถ้าไม่เปลี่ยนตัว'], [viol0 + ' คน', 'เกินขีดปลอดภัยถ้าไม่เปลี่ยน'], [viol1 + ' คน', 'เกินขีดหลังเปลี่ยนตามแผน']].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('');
+  const subs = R.rows.filter(r => r.sub).sort((a, b) => a.sub.t - b.sub.t);
+  $('#planNote').textContent = n ? 'เรียงตามเวลา ตัวเลขในวงคือนาทีที่ควรเปลี่ยน (ตัวสำรองลงสนามตั้งแต่นาทีถัดไป)' : 'ไม่มีการเปลี่ยนตัวใดที่ทำให้ทีมดีขึ้นภายใต้เงื่อนไขที่ตั้งไว้ ลองเพิ่มตัวสำรอง ปรับสไตล์เกม หรือเปลี่ยนกฎการจับคู่';
+  $('#subs').innerHTML = subs.map(r => {
+    const s = M.S[r.s], b = M.B[r.sub.b], st2 = subStory(r);
+    return `<article class="sc"><div class="m">${r.sub.t}'<small>นาที</small></div><div>
+      <div class="io"><span class="o">ออก ${esc(s.name)}</span> <span class="mut small">(${s.pos})</span> → <span class="i">เข้า ${esc(b.name)}</span> <span class="mut small">(${b.pos})</span></div>
+      <p style="margin:6px 0"><span class="tag ${st2.forced ? 'bad' : 'ok'}">${st2.forced ? 'จำเป็นเพื่อความปลอดภัย' : 'เพิ่มประสิทธิภาพทีม'}</span> <span class="tag">${st2.dJ >= 0 ? '+' : ''}${f1(st2.dJ)} คะแนน</span> ${r.sub.lo < r.sub.hi ? `<span class="tag subt">ยืดหยุ่นได้ นาที ${r.sub.lo}–${r.sub.hi}</span>` : ''}</p>
+      ${st2.txt.map(x => `<p style="margin:4px 0">${esc(x)}</p>`).join('')}
+      ${r.sub.lo < r.sub.hi ? `<p class="small mut" style="margin:4px 0">ถ้าเกมจริงไม่เอื้อให้เปลี่ยนตรงนาทีที่ ${r.sub.t} เปลี่ยนช่วงนาที ${r.sub.lo}–${r.sub.hi} ก็ได้ผลใกล้เคียงกัน</p>` : ''}</div></article>`;
+  }).join('') + stillBad();
+  // potential
+  const prs = R.rows.map(profile);
+  $('#tPot').innerHTML = '<thead><tr><th>นักเตะ</th><th>ตำแหน่ง</th><th>ระยะวิ่ง</th><th>ความสดตอนจบ</th><th>ประสิทธิภาพเริ่มตก</th><th>ถึงขีดวิกฤต</th><th>ความทนทาน</th><th>ประเมิน</th></tr></thead><tbody>' +
+    R.rows.map((r, k) => { const s = M.S[k], pr = prs[k], [c, v] = verdict(s, pr);
+      return `<tr><td><b>${esc(s.name)}</b></td><td>${s.pos}</td><td>${f1(s.km)} กม.</td><td>${pc(pr.S90)}</td><td>${pr.tired ? 'นาที ' + pr.tired : 'ไม่ตก'}</td><td>${pr.crit ? 'นาที ' + pr.crit : 'ไม่ถึง'}</td>
+      <td><div class="bar" title="${Math.round(pr.endur)}"><i style="width:${pr.endur}%;background:${pr.endur > 40 ? 'var(--ok)' : pr.endur > 10 ? 'var(--warn)' : 'var(--bad)'}"></i></div><span class="small">${Math.round(pr.endur)}/100</span></td>
+      <td><span class="tag ${c}">${v}</span></td></tr>`; }).join('') + '</tbody>';
+  // lines
+  const L = {};
+  R.rows.forEach((r, k) => { const g = GROUP[M.S[k].pos]; if (g === 'GK') return; (L[g] = L[g] || []).push({s: M.S[k], pr: prs[k]}); });
+  const worst = Object.entries(L).map(([g, a]) => [g, a.reduce((x, y) => x + y.pr.S90, 0) / a.length]).sort((a, b) => a[1] - b[1]);
+  $('#lines').innerHTML = ['DEF', 'MID', 'FWD'].filter(g => L[g]).map(g => { const a = L[g], S90 = a.reduce((x, y) => x + y.pr.S90, 0) / a.length, km = a.reduce((x, y) => x + y.s.km, 0) / a.length, need = a.filter(y => !y.pr.ok).length;
+    return `<div><h3>${LINE_TH[g]} <span class="small mut">${a.length} คน</span></h3><div>ความสดเฉลี่ยตอนจบเกม <b>${pc(S90)}</b></div><div class="bar"><i style="width:${S90 * 100}%"></i></div>
+      <div class="small" style="margin-top:6px">วิ่งเฉลี่ย ${f1(km)} กม./เกม · ต้องเปลี่ยนเพื่อความปลอดภัย ${need} คน</div>${worst[0] && worst[0][0] === g ? '<p class="small" style="margin:6px 0 0"><span class="tag warn">ล้าเร็วที่สุดในทีม</span> ควรเตรียมตัวสำรองแนวนี้ให้พร้อม</p>' : ''}</div>`; }).join('');
+  // bench
+  $('#tBenchR').innerHTML = '<thead><tr><th>ตัวสำรอง</th><th>ตำแหน่ง</th><th>ระยะวิ่ง</th><th>จ่ายบอลสำเร็จ</th><th>บทบาทในแผน</th></tr></thead><tbody>' +
+    M.B.map((b, j) => { const u = R.rows.find(r => r.sub && r.sub.b === j);
+      return `<tr><td><b>${esc(b.name)}</b></td><td>${b.pos}</td><td>${f1(b.km)} กม.</td><td>${f1(b.pass)}%</td><td>${u ? `<span class="tag subt">ลงแทน ${esc(M.S[u.s].name)} นาทีที่ ${u.sub.t}</span>` : `<span class="small mut">${esc(benchWhy(j))}</span>`}</td></tr>`; }).join('') + '</tbody>';
+  // player select + team chart note
+  const sel = $('#selP'), cur = sel.value;
+  sel.innerHTML = R.rows.map((r, k) => `<option value="${k}">${esc(M.S[k].pos + ' · ' + M.S[k].name + (r.sub ? ' → ' + M.B[r.sub.b].name : ''))}</option>`).join('');
+  if (cur && +cur < 11) sel.value = cur; else { const w = R.rows.findIndex(r => r.sub); sel.value = w < 0 ? 6 : w; }
+  const a0 = avg(R.rows.map(r => r.nosub.A.P[89])), a1 = avg(R.rows.map(r => r.run.A.P[89]));
+  $('#teamChartNote').textContent = `ตอนจบเกม ความแม่นยำเฉลี่ยของทีมอยู่ที่ ${pc(a1)} ถ้าเปลี่ยนตามแผน เทียบกับ ${pc(a0)} ถ้าไม่เปลี่ยนเลย เส้นประแนวตั้งคือนาทีที่เปลี่ยนตัว`;
+  playerNote();
+}
+const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+function benchWhy(j) {
+  const b = M.B[j];
+  if (b.lock) return 'ไม่ได้ใช้: ตั้งค่า "ไม่ส่งลง" ไว้';
+  if (GROUP[b.pos] === 'GK') return 'ผู้รักษาประตูสำรอง: ไม่จับคู่เปลี่ยนเพราะความล้า';
+  const cand = R.pair.map((row, s) => row[j]).filter(Boolean);
+  if (!cand.length) return 'ไม่ได้ใช้: ไม่มีตัวจริงตำแหน่งที่เข้ากันได้ตามกฎการจับคู่';
+  if (R.rows.filter(r => r.sub).length >= M.p.nSub) return 'ไม่ได้ใช้: โควตาเปลี่ยนตัวเต็มแล้ว และคนอื่นช่วยทีมได้มากกว่า';
+  return 'ไม่ได้ใช้: ส่งลงแล้วทีมไม่ดีขึ้น (ฝีมือหรือความแม่นยำต่ำกว่าคนที่จะเปลี่ยน)';
+}
+function stillBad() {
+  const bad = R.rows.filter(r => !r.run.ok);
+  return bad.length ? `<article class="sc" style="border-color:var(--bad)"><div class="m">!</div><div><b>ยังมีนักเตะที่เกินขีดปลอดภัย:</b> ${bad.map(r => esc(M.S[r.s].name)).join(', ')}<p class="small" style="margin:4px 0">ตัวสำรองหรือโควตาไม่พอ ลองเพิ่มตัวสำรองตำแหน่งเดียวกัน เปลี่ยนกฎการจับคู่เป็น "ผู้เล่นในสนามคนใดก็ได้" หรือเลือกสไตล์เกมที่เบาลง</p></div></article>` : '';
+}
+
+let pMode = 'plan', hMode = 'plan', met = 'P';
+const MET = {P: ['ความแม่นยำ', x => x * 100, '%'], S: ['ความสด', x => x * 100, '%'], R: ['เวลาตอบสนอง', x => x, 'ms'], H: ['ความเสี่ยงบาดเจ็บ', x => x, '']};
+function playerNote() {
+  const k = +$('#selP').value, r = R.rows[k], s = M.S[k], pr = profile(r), [c, v] = verdict(s, pr);
+  $('#pNote').innerHTML = `<b>${esc(s.name)}</b> (${esc(POS_TH[s.pos])}) วิ่ง ${f1(s.km)} กม./เกม จ่ายบอลสำเร็จ ${f1(s.pass)}% ถ้าเล่นครบเกมจะเหลือความสด ${pc(pr.S90)} และความแม่นยำ ${pc(pr.P90)} ตอนจบเกม ` +
+    (pr.crit ? `เวลาตอบสนองเกินขีดวิกฤตตั้งแต่นาทีที่ ${pr.crit} ` : `เวลาตอบสนองสูงสุด ${Math.round(Math.max(...r.nosub.A.R))} ms (ขีดวิกฤต ${Math.round(M.Rc)} ms) `) +
+    `<span class="tag ${c}">${esc(v)}</span>` + (r.sub ? ` แผนนี้ให้ <b>${esc(M.B[r.sub.b].name)}</b> ลงแทนนาทีที่ ${r.sub.t}` : '');
+}
+
+// ---------- charts ----------
+let cT, cP;
+const vline = {id: 'vline', afterDraw(c, a, o) { const xs = c.options.plugins.vline?.at || [], hs = c.options.plugins.vline?.h; const {ctx, chartArea: ar, scales} = c; ctx.save(); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+  xs.forEach(t => { const x = scales.x.getPixelForValue(t - 1); ctx.strokeStyle = '#2f7de1'; ctx.beginPath(); ctx.moveTo(x, ar.top); ctx.lineTo(x, ar.bottom); ctx.stroke(); });
+  if (hs !== undefined && hs !== null) { const y = scales.y.getPixelForValue(hs); ctx.strokeStyle = '#e5342b'; ctx.beginPath(); ctx.moveTo(ar.left, y); ctx.lineTo(ar.right, y); ctx.stroke(); ctx.fillStyle = '#e5342b'; ctx.font = '12px sans-serif'; ctx.fillText('ขีดจำกัด', ar.left + 6, y - 5); }
+  ctx.restore(); }};
+function baseOpts(yTitle) {
+  const ink = css('--ink'), mut = css('--mut'), line = css('--line');
+  return {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
+    plugins: {legend: {labels: {color: ink, boxWidth: 14}}, tooltip: {}, vline: {}},
+    scales: {x: {title: {display: true, text: 'นาที', color: mut}, ticks: {color: mut, maxTicksLimit: 10}, grid: {color: line}},
+      y: {title: {display: true, text: yTitle, color: mut}, ticks: {color: mut}, grid: {color: line}}}};
+}
+function charts() {
+  if (!window.Chart || !R || !$('#v-results').classList.contains('on')) return;
+  const lab = Array.from({length: 90}, (_, i) => i + 1), acc = css('--field') || '#0b5a35';
+  const team0 = lab.map((_, i) => avg(R.rows.map(r => r.nosub.A.P[i])) * 100), team1 = lab.map((_, i) => avg(R.rows.map(r => r.run.A.P[i])) * 100);
+  const oT = baseOpts('ความแม่นยำเฉลี่ยของทีม (%)'); oT.plugins.vline = {at: R.rows.filter(r => r.sub).map(r => r.sub.t + 1)};
+  const dT = {labels: lab, datasets: [{label: 'เปลี่ยนตามแผน', data: team1, borderColor: '#ff5a1f', backgroundColor: '#ff5a1f', borderWidth: 2.5, pointRadius: 0},
+    {label: 'ไม่เปลี่ยนตัวเลย', data: team0, borderColor: '#8a9b90', backgroundColor: '#8a9b90', borderWidth: 2, borderDash: [6, 4], pointRadius: 0}]};
+  if (cT) { cT.data = dT; cT.options = oT; cT.update(); } else cT = new Chart($('#cTeam'), {type: 'line', data: dT, options: oT, plugins: [vline]});
+  const k = +$('#selP').value, r = R.rows[k], [nm, fx, u] = MET[met];
+  const oP = baseOpts(nm + (u ? ' (' + u + ')' : ''));
+  oP.plugins.vline = {at: r.sub ? [r.sub.t + 1] : [], h: met === 'R' ? M.Rc : met === 'H' ? M.p.Hs : null};
+  const dP = {labels: lab, datasets: [{label: r.sub ? 'ตามแผน (' + M.B[r.sub.b].name + ' ลงนาทีที่ ' + r.sub.t + ')' : 'ตามแผน (เล่นครบเกม)', data: r.run.A[met].map(fx), borderColor: '#ff5a1f', backgroundColor: '#ff5a1f', borderWidth: 2.5, pointRadius: 0},
+    {label: M.S[k].name + ' เล่นครบ 90 นาที', data: r.nosub.A[met].map(fx), borderColor: '#8a9b90', backgroundColor: '#8a9b90', borderWidth: 2, borderDash: [6, 4], pointRadius: 0}]};
+  if (cP) { cP.data = dP; cP.options = oP; cP.update(); } else cP = new Chart($('#cPlayer'), {type: 'line', data: dP, options: oP, plugins: [vline]});
+}
+
+// ---------- heat map (canvas) ----------
+function drawHeat(target, forExport) {
+  const cv = target || $('#heat');
+  const W = forExport ? 1400 : Math.max(760, cv.parentElement.clientWidth), lw = 190, top = 10, rh = 34, H = top + rh * 11 + 30;
+  const dpr = forExport ? 2 : (window.devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const bg = forExport ? '#ffffff' : getComputedStyle(document.body).backgroundColor, ink = forExport ? '#0e1a14' : getComputedStyle(document.body).color;
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  const cw = (W - lw - 8) / 90;
+  c.font = '13px "IBM Plex Sans Thai", sans-serif'; c.textBaseline = 'middle';
+  R.rows.forEach((r, k) => {
+    const run = hMode === 'no' ? r.nosub : r.run, y = top + k * rh;
+    c.fillStyle = ink; const lab = M.S[k].pos + ' ' + shortName(M.S[k].name) + (hMode !== 'no' && r.sub ? ' → ' + shortName(M.B[r.sub.b].name) : '');
+    c.fillText(lab.length > 26 ? lab.slice(0, 25) + '…' : lab, 4, y + rh / 2);
+    for (let i = 0; i < 90; i++) {
+      const Rv = run.A.R[i], Hv = run.A.H[i], P = run.A.P[i];
+      let col;
+      if (Rv > M.Rc || Hv > M.p.Hs) col = '#e5342b'; else if (Rv > 0.97 * M.Rc) col = '#f2b705';
+      else { const z = Math.max(0, Math.min(1, (P - 0.35) / 0.6)); col = `hsl(150, ${45 + 25 * z}%, ${88 - 60 * z}%)`; }
+      c.fillStyle = col; c.fillRect(lw + i * cw, y + 3, Math.ceil(cw), rh - 6);
+    }
+    if (hMode !== 'no' && r.sub) { const x = lw + r.sub.t * cw; c.fillStyle = '#2f7de1'; c.fillRect(x - 1.5, y, 3, rh); }
+  });
+  c.fillStyle = ink; c.font = '12px sans-serif'; c.textAlign = 'center';
+  for (let t = 0; t <= 90; t += 15) c.fillText(t + "'", lw + t * cw, top + rh * 11 + 14);
+  c.textAlign = 'start';
+  if (forExport) stamp(c, W, H);
+  return cv;
+}
+
+// ---------- downloads ----------
+const OK_CODES = ['unavailable', 'not_granted', 'capability_disabled', 'capability_removed'];
+let dlNs;
+async function saveFile(name, data, mime) {
+  try {
+    if (window.claude && typeof window.claude.use === 'function') {
+      if (dlNs === undefined) dlNs = await window.claude.use('downloads');
+      if (dlNs) { await dlNs.save({filename: name, data}); toast('บันทึก ' + name + ' แล้ว'); return true; }
+    }
+  } catch (e) {
+    if (e && e.code === 'declined') { toast('ยกเลิกการบันทึก'); return false; }
+    if (e && e.code === 'rate_limited') { toast('มีหน้าต่างบันทึกเปิดอยู่ ลองอีกครั้งในอีกสักครู่'); return false; }
+    if (e && e.code && !OK_CODES.includes(e.code)) { toast('บันทึกไม่สำเร็จ (' + e.code + ')'); return false; }
+  }
+  const blob = data instanceof Blob ? data : new Blob([data], {type: mime || 'application/octet-stream'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  $('#dlNote').textContent = 'ถ้าไฟล์ไม่ถูกดาวน์โหลด แสดงว่าหน้านี้เปิดอยู่ในกรอบที่ห้ามดาวน์โหลด ให้เปิดหน้าเว็บนี้ใน claude.ai โดยตรง หรือเปิดไฟล์เว็บในเบราว์เซอร์ของคุณเอง';
+  return true;
+}
+const dataURLtoBlob = u => { const [h, b] = u.split(','), bin = atob(b), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], {type: h.slice(5, h.indexOf(';'))}); };
+const slug = () => (st.team || 'team').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '_').slice(0, 40) || 'team';
+function stamp(c, w, h) { c.save(); c.font = 'bold 14px sans-serif'; c.fillStyle = 'rgba(14,26,20,0.55)'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText(OWNER + ' · SubPlan 90', w - 10, h - 6);
+  c.translate(w / 2, h / 2); c.rotate(-0.35); c.font = 'bold ' + Math.round(w / 18) + 'px sans-serif'; c.fillStyle = 'rgba(127,140,132,0.10)'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('© Chanon Nonzee', 0, 0); c.restore(); }
+function chartPNG(ch, w, h) {
+  const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h;
+  const c = tmp.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
+  c.drawImage(ch.canvas, 0, 0, w, h); stamp(c, w, h); return tmp.toDataURL('image/png');
+}
+async function pitchPNG() {
+  const svg = pitchSVG(+$('#pMin').value, pMode).replace('<svg ', '<svg width="680" height="1090" ');
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await img.decode();
+  const cv = document.createElement('canvas'); cv.width = 720; cv.height = 1090; const c = cv.getContext('2d');
+  c.fillStyle = '#0e6b40'; c.fillRect(0, 0, 720, 1090); c.drawImage(img, 20, 0, 680, 1090); c.font = 'bold 15px sans-serif'; c.fillStyle = 'rgba(255,255,255,0.8)'; c.textAlign = 'right'; c.fillText(OWNER, 706, 1082); return cv.toDataURL('image/png');
+}
+function teamJSON() { return JSON.stringify({app: 'SubPlan 90', author: 'Chanon Nonzee', version: 1, ...st}, null, 2); }
+function xlsx() {
+  if (!window.XLSX) { toast('ยังโหลดไลบรารี Excel ไม่เสร็จ ลองใหม่อีกครั้ง'); return; }
+  const wb = XLSX.utils.book_new(), add = (name, aoa, widths) => { const ws = XLSX.utils.aoa_to_sheet(aoa); if (widths) ws['!cols'] = widths.map(w => ({wch: w})); XLSX.utils.book_append_sheet(wb, ws, name); };
+  const subs = R.rows.filter(r => r.sub).sort((a, b) => a.sub.t - b.sub.t);
+  add('สรุปแผน', [['จัดทำด้วย SubPlan 90', OWNER + ' สงวนลิขสิทธิ์'], ['ทีม', st.team || ''], ['แผนการเล่น', FM[st.fm].n], ['สไตล์เกม', STYLE_NAME[st.set.style]], ['คะแนนทีมตามแผน (J)', +R.J.toFixed(3)], ['คะแนนทีมถ้าไม่เปลี่ยน', +R.J0.toFixed(3)], ['เพิ่มขึ้น (%)', +((R.J / R.J0 - 1) * 100).toFixed(2)], [],
+    ['นาทีที่เปลี่ยน', 'ออก', 'ตำแหน่ง', 'เข้า', 'ตำแหน่ง', 'คะแนนที่เพิ่ม (ΔJ)', 'ช่วงนาทีที่ยืดหยุ่นได้', 'ประเภท', 'เหตุผล'],
+    ...subs.map(r => { const s2 = subStory(r); return [r.sub.t, M.S[r.s].name, M.S[r.s].pos, M.B[r.sub.b].name, M.B[r.sub.b].pos, +s2.dJ.toFixed(3), r.sub.lo + '–' + r.sub.hi, s2.forced ? 'จำเป็นเพื่อความปลอดภัย' : 'เพิ่มประสิทธิภาพ', s2.txt.join(' ')]; })],
+    [16, 22, 9, 22, 9, 14, 16, 22, 120]);
+  add('ศักยภาพผู้เล่น', [['นักเตะ', 'ตำแหน่ง', 'ระยะวิ่ง (กม./90)', 'จ่ายบอลสำเร็จ (%)', 'ความสดก่อนเกม (%)', 'ความสดตอนจบ (%)', 'ความแม่นยำต้นเกม (%)', 'ความแม่นยำตอนจบ (%)', 'นาทีที่ประสิทธิภาพเริ่มตก', 'นาทีที่ถึงขีดวิกฤต', 'ความเสี่ยงสูงสุด H', 'ดัชนีความทนทาน (0-100)', 'ประเมิน'],
+    ...R.rows.map((r, k) => { const s = M.S[k], pr = profile(r); return [s.name, s.pos, s.km, s.pass, s.fresh, +(pr.S90 * 100).toFixed(1), +(pr.P0 * 100).toFixed(1), +(pr.P90 * 100).toFixed(1), pr.tired || '-', pr.crit || '-', +pr.Hmax.toFixed(4), Math.round(pr.endur), verdict(s, pr)[1]]; })],
+    [22, 8, 14, 14, 14, 14, 16, 16, 18, 16, 14, 16, 36]);
+  add('ทีมรายนาที', [['นาที', 'ความหนักของเกม I(t)', 'ความแม่นยำเฉลี่ยทีม ไม่เปลี่ยน (%)', 'ความแม่นยำเฉลี่ยทีม ตามแผน (%)', 'จำนวนคนเกินขีด (ตามแผน)'],
+    ...Array.from({length: 90}, (_, i) => [i + 1, M.I[i], +(avg(R.rows.map(r => r.nosub.A.P[i])) * 100).toFixed(2), +(avg(R.rows.map(r => r.run.A.P[i])) * 100).toFixed(2), R.rows.filter(r => r.run.A.R[i] > M.Rc || r.run.A.H[i] > M.p.Hs).length])], [8, 18, 26, 26, 22]);
+  const long = [['ตำแหน่ง', 'นักเตะที่อยู่ในสนาม', 'นาที', 'ความสด S', 'เวลาตอบสนอง R (ms)', 'ความแม่นยำ P', 'ความเสี่ยงสะสม H', 'สถานะ']];
+  R.rows.forEach((r, k) => { for (let i = 0; i < 90; i++) { const on = r.sub && i + 1 > r.sub.t, a = r.run.A, Rv = a.R[i], Hv = a.H[i];
+    long.push([M.S[k].pos, on ? M.B[r.sub.b].name : M.S[k].name, i + 1, +a.S[i].toFixed(4), +Rv.toFixed(2), +a.P[i].toFixed(4), +Hv.toFixed(5), Rv > M.Rc || Hv > M.p.Hs ? 'เกินขีด' : Rv > 0.97 * M.Rc ? 'ใกล้ขีด' : 'ปกติ']); } });
+  add('รายละเอียดรายคน', long, [8, 22, 6, 10, 16, 12, 16, 10]);
+  add('ข้อมูลที่กรอก', [['ประเภท', 'ตำแหน่ง', 'ชื่อ', 'ระยะวิ่ง (กม./90)', 'ภาระงาน W (ม./นาที)', 'จ่ายบอลสำเร็จ (%)', 'ความสดก่อนเกม (%)', 'ล็อก'],
+    ...M.S.map(s => ['ตัวจริง', s.pos, s.name, s.km, +s.W.toFixed(2), s.pass, s.fresh, s.lock ? 'ห้ามเปลี่ยน' : '']), ...M.B.map(b => ['ตัวสำรอง', b.pos, b.name, b.km, +b.W.toFixed(2), b.pass, b.fresh, b.lock ? 'ไม่ส่งลง' : ''])], [10, 8, 22, 16, 18, 16, 18, 12]);
+  add('พารามิเตอร์', [['พารามิเตอร์', 'ความหมาย', 'ค่า'], ...ADV.map(([k, n]) => [k, n, M.p[k]]), ['halftime', 'นับการพักครึ่ง', M.p.ht ? 'ใช่' : 'ไม่'], ['nSub', 'เปลี่ยนตัวได้สูงสุด', M.p.nSub], ['tMin–tMax', 'ช่วงนาทีที่เปลี่ยนได้', M.p.tMin + '–' + M.p.tMax], ['rule', 'กฎการจับคู่', st.set.rule]], [14, 40, 14]);
+  add('แหล่งอ้างอิง', [['รายการ', 'ที่มา'], ['ผู้พัฒนาเครื่องมือและโมเดล', OWNER + ' สงวนลิขสิทธิ์ ห้ามคัดลอกหรือดัดแปลงโดยไม่ได้รับอนุญาต'], ['ระยะวิ่งต่อ 90 นาที (ข้อมูลตัวอย่าง)', 'FotMob – Premier League 2025/2026 Distance per 90: ' + SRC_DIST], ['จ่ายบอลสำเร็จ % (ข้อมูลตัวอย่าง)', 'FotMob – Premier League 2025/2026 Accurate passes: ' + SRC_PASS],
+    ['สมการและพารามิเตอร์', 'รายงานโครงงาน แบบจำลองโครงข่ายลูกโซ่สี่มิติ หัวข้อ 3.2–3.4 (α₀ และ k สอบเทียบใหม่)'], ['ขีดวิกฤตเวลาตอบสนอง +18%', 'Zuwayr et al. (2025) ตามที่อ้างในรายงาน'], ['เพดานความเสี่ยงบาดเจ็บ', 'Mandorino et al. (2026) ตามที่อ้างในรายงาน'], ['กติกาเปลี่ยนตัว 5 คน / พักครึ่ง 15 นาที', 'IFAB Laws of the Game']], [34, 110]);
+  wb.Props = {Title: 'SubPlan 90 – ' + (st.team || ''), Author: 'Chanon Nonzee', Company: 'Chanon Nonzee'};
+  const out = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
+  saveFile('SubPlan90_' + slug() + '.xlsx', new Blob([out], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+}
+async function report() {
+  const subs = R.rows.filter(r => r.sub).sort((a, b) => a.sub.t - b.sub.t);
+  const teamImg = cT ? chartPNG(cT, 1100, 420) : '', heat = drawHeat(document.createElement('canvas'), true).toDataURL('image/png');
+  let pitch = ''; try { pitch = await pitchPNG(); } catch (e) {}
+  const prs = R.rows.map(profile);
+  const html = `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>รายงานแผนเปลี่ยนตัว ${esc(st.team || '')}</title>
+<style>body{font-family:"IBM Plex Sans Thai",Tahoma,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#0e1a14;line-height:1.6}h1,h2{font-family:Kanit,Tahoma,sans-serif;color:#0b5a35}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #ccd;padding:6px;text-align:left}img{max-width:100%}.k{display:flex;gap:16px;flex-wrap:wrap}.k div{background:#eef5f0;border-radius:8px;padding:8px 12px}.k b{font-size:22px;display:block}@media print{h2{break-before:auto}}body::before{content:'© Chanon Nonzee · ชานน นนทรีย์';position:fixed;top:45%;left:0;right:0;text-align:center;font-size:64px;font-weight:700;color:rgba(127,140,132,0.10);transform:rotate(-24deg);pointer-events:none;z-index:9}</style><meta name="author" content="Chanon Nonzee"></head><body>
+<h1>รายงานแผนเปลี่ยนตัว: ${esc(st.team || 'ทีมของคุณ')}</h1><p>แผน ${FM[st.fm].n} · สไตล์เกม ${STYLE_NAME[st.set.style]} · เปลี่ยนได้สูงสุด ${st.set.nSub} คน ช่วงนาที ${M.p.tMin}–${M.p.tMax} · สร้างโดย SubPlan 90 เมื่อ ${new Date().toLocaleString('th-TH')}</p>
+<div class="k"><div><b>${f1(R.J)}</b>คะแนนทีมตามแผน</div><div><b>${f1(R.J0)}</b>ถ้าไม่เปลี่ยนตัว</div><div><b>+${f1((R.J / R.J0 - 1) * 100)}%</b>ความแม่นยำรวมเพิ่มขึ้น</div></div>
+<h2>แผนเปลี่ยนตัวที่แนะนำ</h2>${subs.length ? subs.map(r => { const s2 = subStory(r); return `<h3>นาทีที่ ${r.sub.t}: ${esc(M.S[r.s].name)} ออก → ${esc(M.B[r.sub.b].name)} เข้า</h3>${s2.txt.map(x => `<p>${esc(x)}</p>`).join('')}<p>ช่วงนาทีที่ยืดหยุ่นได้: ${r.sub.lo}–${r.sub.hi}</p>`; }).join('') : '<p>ไม่จำเป็นต้องเปลี่ยนตัว</p>'}
+<h2>ความแม่นยำของทีมรายนาที</h2>${teamImg ? `<img src="${teamImg}" alt="กราฟทีม">` : ''}
+<h2>แผนที่ความร้อน</h2><img src="${heat}" alt="แผนที่ความร้อน">
+<h2>ศักยภาพนักเตะ (กรณีเล่นครบ 90 นาที)</h2><table><tr><th>นักเตะ</th><th>ตำแหน่ง</th><th>ระยะวิ่ง</th><th>ความสดตอนจบ</th><th>ถึงขีดวิกฤต</th><th>ประเมิน</th></tr>
+${R.rows.map((r, k) => `<tr><td>${esc(M.S[k].name)}</td><td>${M.S[k].pos}</td><td>${f1(M.S[k].km)} กม.</td><td>${pc(prs[k].S90)}</td><td>${prs[k].crit ? 'นาที ' + prs[k].crit : '-'}</td><td>${esc(verdict(M.S[k], prs[k])[1])}</td></tr>`).join('')}</table>
+${pitch ? `<h2>สนาม ณ นาทีที่ ${$('#pMin').value}</h2><img src="${pitch}" alt="สนาม" style="max-width:420px">` : ''}
+<h2>หมายเหตุ</h2><p>ผลนี้มาจากแบบจำลองทางคณิตศาสตร์ ใช้เป็นแผนตั้งต้นเพื่อช่วยตัดสินใจ โค้ชควรปรับตามสถานการณ์จริงของเกม ข้อมูลตัวอย่างจาก FotMob Premier League 2025/26</p><p style="color:#506357;font-size:13px">สร้างด้วย SubPlan 90 · ${OWNER} สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง หรือเผยแพร่โดยไม่ได้รับอนุญาต</p></body></html>`;
+  saveFile('รายงาน_' + slug() + '.html', html, 'text/html');
+}
+async function pngAll() {
+  if (cT) await saveFile('กราฟทีม_' + slug() + '.png', dataURLtoBlob(chartPNG(cT, 1200, 480)));
+  await saveFile('แผนที่ความร้อน_' + slug() + '.png', dataURLtoBlob(drawHeat(document.createElement('canvas'), true).toDataURL('image/png')));
+  try { await saveFile('สนาม_นาที' + $('#pMin').value + '_' + slug() + '.png', dataURLtoBlob(await pitchPNG())); } catch (e) {}
+}
+
+// ---------- library ----------
+function renderLibrary() {
+  const q = $('#libQ').value.trim().toLowerCase(), g = $('#libPos').value;
+  const rows = LIB.filter(r => (!q || (r[0] + ' ' + r[1]).toLowerCase().includes(q)) && (!g || GROUP[r[2]] === g));
+  $('#tLib').innerHTML = '<thead><tr><th>นักเตะ</th><th>สโมสร (2025/26)</th><th>ตำแหน่ง</th><th>ระยะวิ่ง (กม./90)</th><th>ภาระงาน (ม./นาที)</th><th>จ่ายบอลสำเร็จ (%)</th><th></th></tr></thead><tbody>' +
+    rows.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${r[2]}</td><td>${f1(r[3])}</td><td>${f1(r[3] * 1000 / 90)}</td><td>${f1(r[4])}</td><td><button class="btn small" data-lib="${esc(r[0])}">ใส่ในทีม</button></td></tr>`).join('') + '</tbody>';
+  $('#libTo').innerHTML = '<option value="b">ตัวสำรอง (เพิ่มใหม่)</option>' + st.starters.map((x, i) => `<option value="s${i}">แทนตัวจริง ${x.pos}${x.name ? ' · ' + esc(x.name) : ''}</option>`).join('');
+}
+function renderParams() {
+  $('#tParams').innerHTML = '<thead><tr><th>สัญลักษณ์</th><th>ความหมาย</th><th>ค่าที่ใช้</th><th>หน่วย</th></tr></thead><tbody>' +
+    ADV.map(([k, n, d, u]) => `<tr><td>${k}</td><td>${esc(n)}<br><span class="small mut">${esc(d)}</span></td><td>${+(M ? M.p[k] : DEF_P[k]).toPrecision(6)}</td><td>${u}</td></tr>`).join('') + '</tbody>';
+  $('#refs').innerHTML = [['FotMob – Premier League 2025/2026, Distance per 90', SRC_DIST], ['FotMob – Premier League 2025/2026, Accurate passes (pass success %)', SRC_PASS]].map(([t, u]) => `<li><a href="${u}">${t}</a></li>`).join('') +
+    ['รายงานโครงงาน "แบบจำลองโครงข่ายลูกโซ่สี่มิติ" บทที่ 2–3 (สมการ พารามิเตอร์ และข้อจำกัด)', 'Zuwayr et al. (2025) – เวลาตอบสนองช้าลงประมาณ 18% เมื่อล้าเต็มที่ (ตามที่อ้างในรายงาน)', 'Mandorino et al. (2026) "How Many Minutes Does the Player Have in His Legs?" – ภาระงานและความเสี่ยงบาดเจ็บ (ตามที่อ้างในรายงาน)', 'Swartz (2011, 2014) – แนวคิดความแม่นยำสูงสุด P_max (ตามที่อ้างในรายงาน)', 'IFAB Laws of the Game – เปลี่ยนตัวได้ 5 คน พักครึ่ง 15 นาที'].map(x => `<li>${esc(x)}</li>`).join('');
+}
+
+function renderHome() {
+  $('#homePitch').innerHTML = pitchSVG(+$('#homeMin').value, 'plan');
+  const n = R.rows.filter(r => r.sub).length;
+  $('#homeKpi').innerHTML = `<div><b>+${f1((R.J / R.J0 - 1) * 100)}%</b>ความแม่นยำรวม</div><div><b>${n} คน</b>เปลี่ยนตามแผน</div><div><b>${R.rows.filter(r => !r.nosub.ok).length} คน</b>เกินขีดถ้าไม่เปลี่ยน</div>`;
+  $('#homeTeamName').textContent = 'ตัวอย่างสด: ' + (st.team || 'ทีมของคุณ') + ' · แผน ' + FM[st.fm].n + ' · ตัวเลขในวงคือความสด (%)';
+}
+function renderAll() {
+  renderHome(); renderResults(); renderParams();
+  $('#resPitch').innerHTML = pitchSVG(+$('#pMin').value, pMode);
+  if ($('#v-results').classList.contains('on')) { drawHeat(); charts(); }
+}
+
+// ---------- events ----------
+$('#sample').innerHTML = '<option value="">เลือก…</option>' + Object.entries(SAMPLES).map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join('');
+$('#libList').innerHTML = LIB.map(r => `<option value="${esc(r[0])}">${esc(r[1] + ' · ' + r[2])}</option>`).join('');
+$('#metSeg').innerHTML = Object.entries(MET).map(([k, v]) => `<button data-met="${k}" aria-pressed="${k === met}">${v[0]}</button>`).join('');
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.g) {
+    const arr = el.dataset.g === 's' ? st.starters : st.bench, x = arr[+el.dataset.i], f = el.dataset.f;
+    if (f === 'lock') x.lock = el.checked; else if (f === 'name') x.name = el.value; else if (f === 'pos') x.pos = el.value; else x[f] = el.value === '' ? '' : +el.value;
+    if (f === 'name') { const r = libMap.get(el.value.trim().toLowerCase()); if (r) { x.name = r[0]; x.km = r[3]; x.pass = r[4]; if (el.dataset.g === 'b') x.pos = r[2]; renderTeam(); toast('เติมข้อมูล ' + r[0] + ' จากคลังแล้ว'); } }
+    if (f === 'pos') renderTeam();
+    st.src = ''; validate(); later(); return;
+  }
+  if (el.dataset.adv) { st.adv[el.dataset.adv] = el.value; later(); return; }
+  if (el.id === 'teamName') { st.team = el.value; later(); return; }
+  if (el.id === 'homeMin') { $('#homeMinV').textContent = el.value; $('#homePitch').innerHTML = pitchSVG(+el.value, 'plan'); return; }
+  if (el.id === 'pMin') { $('#pMinV').textContent = el.value; $('#resPitch').innerHTML = pitchSVG(+el.value, pMode); return; }
+  if (el.id === 'libQ') { renderLibrary(); return; }
+  if (['sStyle', 'sNsub', 'sRule', 'sTmin', 'sTmax', 'sHt'].includes(el.id)) {
+    st.set = {style: $('#sStyle').value, nSub: +$('#sNsub').value, rule: $('#sRule').value, tMin: +$('#sTmin').value || 45, tMax: +$('#sTmax').value || 85, ht: $('#sHt').value === '1'};
+    $('#styleNote').textContent = STYLE_NOTE[st.set.style]; later();
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'sample' && el.value) { const keepAdv = st.adv; st = sampleState(el.value); st.adv = keepAdv; renderTeam(); renderSetup(); renderLibrary(); later(); toast('โหลดทีมตัวอย่างแล้ว'); el.value = ''; }
+  if (el.id === 'libPos') renderLibrary();
+  if (el.id === 'selP') { playerNote(); charts(); }
+  if (el.id === 'fTeam' && el.files[0]) { const f = el.files[0]; f.text().then(txt => { try { importTeam(txt, f.name); } catch (err) { toast('อ่านไฟล์ไม่สำเร็จ: ' + err.message); } el.value = ''; }); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.fm) { st.fm = b.dataset.fm; st.starters.forEach((x, i) => x.pos = FM[st.fm].s[i][0]); renderSetup(); renderTeam(); renderLibrary(); later(); }
+  else if (b.dataset.del !== undefined) { st.bench.splice(+b.dataset.del, 1); renderTeam(); later(); }
+  else if (b.dataset.met) { met = b.dataset.met; document.querySelectorAll('#metSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); charts(); }
+  else if (b.dataset.lib) { const r = libMap.get(b.dataset.lib.toLowerCase()), to = $('#libTo').value;
+    if (to === 'b') { if (st.bench.length >= 7) { toast('ตัวสำรองเต็ม 7 คนแล้ว'); return; } st.bench.push(fromLib(r[0], r[2])); toast(r[0] + ' เข้าเป็นตัวสำรองแล้ว'); }
+    else { const i = +to.slice(1), pos = st.starters[i].pos; st.starters[i] = fromLib(r[0], pos); toast(r[0] + ' เป็นตัวจริงตำแหน่ง ' + pos + ' แล้ว'); }
+    st.src = ''; renderTeam(); renderLibrary(); later(); }
+  else if (b.dataset.png) { const ch = b.dataset.png === 'cTeam' ? cT : cP; if (ch) saveFile((b.dataset.png === 'cTeam' ? 'กราฟทีม_' : 'กราฟรายคน_') + slug() + '.png', dataURLtoBlob(chartPNG(ch, 1200, 480))); }
+  else if (b.id === 'bAddBench') { st.bench.push(blank('CM')); renderTeam(); later(); }
+  else if (b.id === 'bClear') { st = {team: '', fm: st.fm, starters: FM[st.fm].s.map(s => blank(s[0])), bench: [], set: st.set, adv: st.adv, src: ''}; renderTeam(); renderLibrary(); later(); toast('ล้างทีมแล้ว ช่องว่างจะใช้ค่ามาตรฐานจนกว่าจะกรอก'); }
+  else if (b.id === 'bFill') { [...st.starters, ...st.bench].forEach(x => { const t = typical(x.pos); if (x.km === '') x.km = t.km; if (x.pass === '') x.pass = t.pass; }); renderTeam(); later(); }
+  else if (b.id === 'bSaveTeam' || b.id === 'dTeam') saveFile('ทีม_' + slug() + '.json', teamJSON(), 'application/json');
+  else if (b.id === 'bTemplate') saveFile('แบบฟอร์มทีม.csv', '﻿role,name,pos,km_per90,pass_pct,fresh_pct,lock\n' + FM[st.fm].s.map(s => `starter,,${s[0]},,,100,0`).join('\n') + '\nbench,,CB,,,100,0\nbench,,CM,,,100,0\nbench,,ST,,,100,0\n', 'text/csv');
+  else if (b.id === 'bAdvReset') { st.adv = {}; renderSetup(); later(); }
+  else if (b.id === 'pModePlan' || b.id === 'pModeNo') { pMode = b.id === 'pModeNo' ? 'no' : 'plan'; $('#pModePlan').setAttribute('aria-pressed', pMode === 'plan'); $('#pModeNo').setAttribute('aria-pressed', pMode === 'no'); $('#resPitch').innerHTML = pitchSVG(+$('#pMin').value, pMode); }
+  else if (b.id === 'hPlan' || b.id === 'hNo') { hMode = b.id === 'hNo' ? 'no' : 'plan'; $('#hPlan').setAttribute('aria-pressed', hMode === 'plan'); $('#hNo').setAttribute('aria-pressed', hMode === 'no'); drawHeat(); }
+  else if (b.id === 'bPlay') play();
+  else if (b.id === 'dXlsx') xlsx(); else if (b.id === 'dReport') report(); else if (b.id === 'dPngAll') pngAll();
+  else if (b.id === 'bHeatPng') saveFile('แผนที่ความร้อน_' + slug() + '.png', dataURLtoBlob(drawHeat(document.createElement('canvas'), true).toDataURL('image/png')));
+});
+let playing = null;
+function play() {
+  if (playing) { clearInterval(playing); playing = null; $('#bPlay').textContent = 'เล่นภาพ'; return; }
+  const s = $('#pMin'); if (+s.value >= 90) s.value = 1; $('#bPlay').textContent = 'หยุด';
+  playing = setInterval(() => { s.value = +s.value + 1; $('#pMinV').textContent = s.value; $('#resPitch').innerHTML = pitchSVG(+s.value, pMode); if (+s.value >= 90) play(); }, 180);
+}
+function importTeam(txt, name) {
+  if (/\.csv$/i.test(name)) {
+    const lines = txt.replace(/^﻿/, '').trim().split(/\r?\n/).slice(1).map(l => l.split(',').map(x => x.trim()));
+    const S = lines.filter(l => l[0] === 'starter'), B = lines.filter(l => l[0] === 'bench').slice(0, 7);
+    if (S.length !== 11) throw new Error('ต้องมีตัวจริง 11 แถว (พบ ' + S.length + ')');
+    const mk = (l, pos) => ({name: l[1] || '', pos: pos || (POSL.includes(l[2]) ? l[2] : 'CM'), km: l[3] === '' ? '' : +l[3], pass: l[4] === '' ? '' : +l[4], fresh: l[5] === '' || l[5] === undefined ? 100 : +l[5], lock: l[6] === '1' || /true|yes/i.test(l[6] || '')});
+    st.starters = S.map((l, i) => mk(l, FM[st.fm].s[i][0])); st.bench = B.map(l => mk(l)); st.src = '';
+  } else {
+    const o = JSON.parse(txt); if (!o.starters || o.starters.length !== 11) throw new Error('ไฟล์ไม่มีตัวจริง 11 คน');
+    st = {team: o.team || '', fm: FM[o.fm] ? o.fm : '433', starters: o.starters, bench: (o.bench || []).slice(0, 7), set: {...st.set, ...(o.set || {})}, adv: o.adv || {}, src: ''};
+  }
+  renderTeam(); renderSetup(); renderLibrary(); later(); toast('เปิดไฟล์ทีมแล้ว');
+}
+window.addEventListener('hashchange', route);
+const ro = new ResizeObserver(() => { if (R && $('#v-results').classList.contains('on')) drawHeat(); });
+ro.observe(document.body);
+
+renderTeam(); renderSetup(); renderLibrary(); compute(); route();
+}
+
+</script>
+</body>
+</html>

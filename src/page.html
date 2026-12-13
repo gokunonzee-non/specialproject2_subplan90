@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<!-- © 2026 Chanon Nonzee (ชานน นนทรีย์). All rights reserved. ห้ามคัดลอก ดัดแปลง หรือเผยแพร่โดยไม่ได้รับอนุญาต -->
+<meta name="author" content="Chanon Nonzee (ชานน นนทรีย์)">
+<meta name="copyright" content="© 2026 Chanon Nonzee. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ผู้ช่วยวางแผนเปลี่ยนตัว</title>
+<meta name="claude:search" content="A football substitution planner website in Thai: coaches enter each player's distance per 90 minutes and pass accuracy, choose a formation and match style, and get the best substitution minutes from a fatigue model. Shows a live pitch with player fatigue over the match, charts, a heat map and player potential, with Excel, image and report downloads. Includes a sourced Premier League 2025/26 player library, a how-to guide and a plain-language model explanation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0e1a14,#e6efe8);--mut:light-dark(#506357,#9fb5a7);--card:light-dark(#f3f7f4,#0f2119);--line:light-dark(#d5e1d8,#22392c);--field:light-dark(#0b5a35,#0a3a24);--field2:light-dark(#0e6b40,#0c4529);--acc:#ff5a1f;--ok:#1f9d55;--warn:#d99a00;--bad:#e5342b;--sub:#2f7de1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;line-height:1.15;margin:0 0 .4em;font-weight:600}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px}
+a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(28px,4vw,56px)}.mut{color:var(--mut)}.small{font-size:14px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}th{font-weight:600;font-size:14px;color:var(--mut)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--line)}
+.ok{background:#1f9d5522;color:var(--ok)}.warn{background:#d99a0026;color:var(--warn)}.bad{background:#e5342b22;color:var(--bad)}.subt{background:#2f7de122;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+#wm{position:fixed;inset:0;pointer-events:none;z-index:40;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22420%22%20height%3D%22260%22%3E%3Cg%20transform%3D%22rotate%28-24%20210%20130%29%22%20fill%3D%22%237f8c84%22%20fill-opacity%3D%220.09%22%20font-family%3D%22sans-serif%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%22210%22%20y%3D%22118%22%20font-size%3D%2222%22%3E%C2%A9%20Chanon%20Nonzee%3C/text%3E%3Ctext%20x%3D%22210%22%20y%3D%22150%22%20font-size%3D%2220%22%3E%E0%B8%8A%E0%B8%B2%E0%B8%99%E0%B8%99%20%E0%B8%99%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B9%8C%3C/text%3E%3C/g%3E%3C/svg%3E");background-repeat:repeat}
+@media print{#wm{z-index:40}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="wm" aria-hidden="true"></div>
+
+<style>
+header{background:var(--field);color:#fff;position:sticky;top:0;z-index:20}
+header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:8px}
+.brand{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:700;font-size:22px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand svg{width:30px;height:30px}
+nav{display:flex;gap:4px;overflow-x:auto;flex:0 1 auto;margin-inline-start:auto}
+@media(max-width:760px){nav{flex-basis:100%;margin:0}}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;white-space:nowrap;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:#ffffff26;box-shadow:inset 0 -3px 0 var(--acc)}
+.view{display:none}.view.on{display:block}
+</style>
+<header><div class="wrap">
+  <a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M16 6l6 4.5-2.3 7h-7.4L10 10.5z" fill="#0b5a35"/><path d="M16 2v4M30 14l-8 -3.5M24 28l-4.3-10.5M8 28l4.3-10.5M2 14l8-3.5" stroke="#0b5a35" stroke-width="1.6"/></svg><span>SubPlan 90<small style="display:block;font:500 12px/1.2 'IBM Plex Sans Thai',sans-serif;opacity:.85">โดย ชานน นนทรีย์</small></span></a>
+  <nav id="nav">
+    <a href="#home">หน้าแรก</a><a href="#guide">วิธีใช้</a><a href="#team">1 ข้อมูลทีม</a><a href="#setup">2 แผนการเล่น</a><a href="#results">3 ผลวิเคราะห์</a><a href="#library">คลังนักเตะ</a><a href="#model">เกี่ยวกับโมเดล</a>
+  </nav>
+</div></header>
+
+<!-- ================= HOME ================= -->
+<style>
+.hero{background:linear-gradient(180deg,var(--field),var(--field2));color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero p{font-size:18px;max-width:60ch;color:#e3f1e8}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0}
+@media(max-width:520px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps div{background:#ffffff14;border:1px solid #ffffff2e;border-radius:12px;padding:12px}
+.steps b{display:block;font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:26px;color:var(--acc);line-height:1}
+.pitchbox{background:#ffffff10;border-radius:18px;padding:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.kpis div{background:#00000026;border-radius:10px;padding:8px 10px}.kpis b{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:24px;display:block}
+.hero .btn{background:#fff;color:#0b5a35;border:0}.hero .btn.pri{background:var(--acc);color:#fff}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.feat div{border-top:3px solid var(--field);padding-top:12px}
+</style>
+<section class="view" id="v-home">
+  <div class="hero band"><div class="wrap">
+    <div>
+      <h1>รู้ก่อนว่าใครจะหมดแรง แล้วเปลี่ยนตัวในนาทีที่คุ้มที่สุด</h1>
+      <p>กรอกข้อมูลนักเตะของคุณ เลือกแผนการเล่น แล้วโปรแกรมจะจำลองความล้าของนักเตะทุกคนแบบนาทีต่อนาที บอกว่าควรเปลี่ยนใคร เปลี่ยนเป็นใคร และเปลี่ยนนาทีไหน พร้อมเหตุผลที่อ่านเข้าใจง่าย</p>
+      <div class="steps">
+        <div><b>1</b>กรอกข้อมูลนักเตะ 11 คน และตัวสำรอง</div>
+        <div><b>2</b>เลือกแผนการเล่นและสไตล์เกม</div>
+        <div><b>3</b>ดูแผนเปลี่ยนตัวและเหตุผล</div>
+        <div><b>4</b>ดาวน์โหลด Excel กราฟ และรายงาน</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn pri" href="#team" style="display:inline-flex;align-items:center;text-decoration:none">เริ่มกรอกข้อมูลทีม</a>
+        <a class="btn" href="#results" style="display:inline-flex;align-items:center;text-decoration:none">ดูผลของทีมตัวอย่าง</a>
+        <a class="btn" href="#guide" style="display:inline-flex;align-items:center;text-decoration:none">อ่านวิธีใช้</a>
+      </div>
+    </div>
+    <div class="pitchbox">
+      <div id="homePitch"></div>
+      <div class="small" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">
+        <label for="homeMin">นาทีที่</label><input type="range" id="homeMin" min="1" max="90" value="75" style="flex:1;min-height:30px"><b id="homeMinV">75</b>
+      </div>
+      <div class="kpis" id="homeKpi"></div>
+      <p class="small" style="margin:8px 0 0;color:#cfe6d7" id="homeTeamName"></p>
+    </div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <h2>เว็บนี้ช่วยโค้ชได้อย่างไร</h2>
+    <div class="feat">
+      <div><h3>เห็นความล้าล่วงหน้า</h3><p>จำลองพลังงาน ความเร็วในการตอบสนอง ความแม่นยำ และความเสี่ยงบาดเจ็บของนักเตะทุกคน ตั้งแต่นาทีแรกจนจบเกม</p></div>
+      <div><h3>คำนวณแผนที่ดีที่สุดจริง</h3><p>ลองทุกคู่ตัวจริงกับตัวสำรอง ทุกนาทีตั้งแต่ 45 ถึง 85 แล้วเลือกชุดที่ทำให้ทีมแม่นยำรวมสูงสุด โดยไม่ปล่อยให้ใครเกินขีดปลอดภัย</p></div>
+      <div><h3>อธิบายเป็นภาษาคน</h3><p>ทุกคำแนะนำมีเหตุผลกำกับ เช่น "ถ้าไม่เปลี่ยน กองกลางคนนี้จะตอบสนองช้าเกินขีดวิกฤตตั้งแต่นาทีที่ 78"</p></div>
+      <div><h3>เอาผลไปใช้ต่อได้</h3><p>ดาวน์โหลดไฟล์ Excel รูปกราฟ และรายงานสรุปไปคุยกับทีมงานหรือนักเตะได้ทันที</p></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= GUIDE ================= -->
+<style>
+.howto{counter-reset:s;display:grid;gap:14px;padding:0;list-style:none}
+.howto li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;padding:14px;border-radius:12px;background:var(--card)}
+.howto li::before{counter-increment:s;content:counter(s);font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:24px;font-weight:700;color:#fff;background:var(--field);border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
+dl.gl{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:0}
+dl.gl dt,dl.gl dd{margin:0;padding:12px 10px;border-bottom:1px solid var(--line)}dl.gl dt{font-weight:600}
+@media(max-width:600px){dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dt{border:0;padding-bottom:0}}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-block:8px}summary{cursor:pointer;font-weight:600;min-height:28px}
+</style>
+<section class="view" id="v-guide"><div class="band"><div class="wrap">
+  <h2>วิธีใช้งาน ทีละขั้นตอน</h2>
+  <p class="mut">ใช้เวลาประมาณ 5–10 นาทีสำหรับทีมใหม่ ข้อมูลที่กรอกจะถูกจำไว้ในเบราว์เซอร์ของคุณเครื่องนี้ (ปิดแล้วเปิดใหม่ก็ยังอยู่)</p>
+  <ol class="howto">
+    <li><div><h3>กรอกข้อมูลนักเตะ (หน้า "1 ข้อมูลทีม")</h3>ใส่ชื่อ ระยะวิ่งเฉลี่ยต่อเกม (กิโลเมตรต่อ 90 นาที) และเปอร์เซ็นต์จ่ายบอลสำเร็จของนักเตะตัวจริง 11 คน และตัวสำรอง 1–7 คน ถ้าพิมพ์ชื่อนักเตะที่อยู่ในคลัง ระบบจะเติมตัวเลขให้อัตโนมัติ ถ้าไม่รู้ระยะวิ่ง ให้กดปุ่ม "เติมค่ามาตรฐานตามตำแหน่ง"</div></li>
+    <li><div><h3>ปรับความพร้อมก่อนเกม (ไม่บังคับ)</h3>ถ้านักเตะเพิ่งหายเจ็บ เพิ่งเล่นมาเมื่อ 2–3 วันก่อน หรือเดินทางไกล ให้ลดช่อง "ความสดก่อนเกม" ลง เช่น 85–95% ถ้ามีคนที่ไม่ต้องการเปลี่ยนออกเด็ดขาด (เช่น กัปตัน) ให้ติ๊ก "ห้ามเปลี่ยน"</div></li>
+    <li><div><h3>เลือกแผนการเล่นและสไตล์เกม (หน้า "2 แผนการเล่น")</h3>เลือกแผนหลัก เช่น 4-3-3 หรือ 4-2-3-1 ระบบจะจัดตำแหน่งตัวจริงตามช่องของแผน แล้วเลือกสไตล์เกมที่คาดว่าจะเจอ (เพรสซิ่งทั้งเกม คุมเกม หรือสลับจังหวะ) รวมถึงจำนวนตัวสำรองที่เปลี่ยนได้</div></li>
+    <li><div><h3>อ่านผล (หน้า "3 ผลวิเคราะห์")</h3>ด้านบนคือแผนเปลี่ยนตัวที่แนะนำ แต่ละรายการบอกนาที ใครออก ใครเข้า เหตุผล และช่วงนาทีที่ยืดหยุ่นได้ ด้านล่างมีสนามที่เลื่อนดูได้ทีละนาที กราฟ แผนที่ความร้อน และตารางศักยภาพนักเตะทุกคน</div></li>
+    <li><div><h3>ดาวน์โหลดเก็บไว้</h3>ท้ายหน้าผลวิเคราะห์มีปุ่มดาวน์โหลด Excel (ข้อมูลครบทุกนาที) รูปกราฟ PNG และรายงานสรุป (เปิดในเบราว์เซอร์แล้วสั่งพิมพ์เป็น PDF ได้) และไฟล์ทีม (.json) สำหรับเปิดใหม่ภายหลัง</div></li>
+  </ol>
+
+  <h2 style="margin-top:36px">ค่าที่ต้องกรอกคืออะไร และมีผลอย่างไร</h2>
+  <dl class="gl">
+    <dt>ระยะวิ่งต่อเกม (กม./90 นาที)</dt><dd>นักเตะคนนี้วิ่งเฉลี่ยกี่กิโลเมตรในเกม 90 นาที ระบบแปลงเป็น "ภาระงาน" เมตรต่อนาที (เช่น 11.4 กม. = 127 ม./นาที) <b>ยิ่งวิ่งมาก พลังงานยิ่งลดเร็ว สมองและการตอบสนองยิ่งช้าลงเร็ว</b> จึงมักถูกแนะนำให้เปลี่ยนก่อน นักเตะทั่วไปอยู่ที่ประมาณ 9–12.5 กม. ผู้รักษาประตูประมาณ 5–6.5 กม.</dd>
+    <dt>จ่ายบอลสำเร็จ (%)</dt><dd>ใช้แทน "เพดานฝีมือ" หรือความแม่นยำสูงสุดตอนที่นักเตะยังสดอยู่ <b>ยิ่งสูง ยิ่งช่วยให้ทีมเล่นแม่นยำ</b> สำหรับตัวสำรอง ค่านี้บอกว่าส่งลงไปแล้วจะช่วยทีมได้มากแค่ไหน ถ้าตัวสำรองฝีมือต่ำกว่าตัวจริงมาก ระบบจะแนะนำให้เปลี่ยนช้าลงหรือไม่เปลี่ยนเลย</dd>
+    <dt>ความสดก่อนเกม (%)</dt><dd>พลังงานตอนเริ่มเกม 100% คือพักมาเต็มที่ ถ้าใส่ต่ำลง นักเตะจะเข้าสู่ภาวะล้าเร็วขึ้นตั้งแต่ต้นเกม ใช้กับคนที่เพิ่งหายเจ็บหรือเล่นติดกันหลายนัด</dd>
+    <dt>ตำแหน่ง</dt><dd>ตัวจริงได้ตำแหน่งตามช่องของแผนการเล่น ส่วนตัวสำรองต้องเลือกตำแหน่งเอง ระบบจะจับคู่ตัวสำรองกับตัวจริงที่บทบาทใกล้เคียงกัน (ค่าเริ่มต้น) สายเดียวกัน หรือตำแหน่งเดียวกันเป๊ะ ตามที่ตั้งไว้ในหน้า 2</dd>
+    <dt>ห้ามเปลี่ยน / ไม่ส่งลง</dt><dd>ติ๊กเมื่อต้องการบังคับว่าตัวจริงคนนี้ต้องอยู่ครบเกม หรือตัวสำรองคนนี้จะไม่ถูกส่งลง ระบบจะคำนวณแผนที่ดีที่สุดภายใต้เงื่อนไขนี้</dd>
+    <dt>สไตล์เกม</dt><dd>ความหนักของเกมในแต่ละช่วง "เพรสซิ่งทั้งเกม" ทำให้ทุกคนล้าเร็วมาก "คุมเกม" ล้าช้า "สลับจังหวะ" คือบุกหนัก 15 นาทีแรกและ 15 นาทีท้ายของแต่ละครึ่ง (ใกล้กับเกมจริงที่สุด) และ "เร่งเครื่องครึ่งหลัง" คือเล่นเบาก่อนแล้วไล่บีบหลังนาทีที่ 60</dd>
+    <dt>ช่วงเวลาเปลี่ยนตัว</dt><dd>นาทีแรกและนาทีสุดท้ายที่ยอมให้เปลี่ยนตัว ค่าเริ่มต้นคือ 45–85 ตามรายงานโครงงาน (ไม่เปลี่ยนก่อนพักครึ่ง และไม่เปลี่ยนในช่วง 5 นาทีสุดท้าย)</dd>
+  </dl>
+
+  <h2 style="margin-top:36px">ผลลัพธ์อ่านอย่างไร</h2>
+  <dl class="gl">
+    <dt>ความสด (พลังงาน)</dt><dd>ถังน้ำมันของร่างกาย 100% = เต็ม ลดลงเมื่อวิ่ง ฟื้นขึ้นเมื่อเกมช้าลงและตอนพักครึ่ง</dd>
+    <dt>เวลาตอบสนอง (ms)</dt><dd>ความไวในการคิดและตัดสินใจ ปกติประมาณ 250 มิลลิวินาที ถ้าช้าลงเกิน 18% (295 ms) ถือว่าถึง <b>ขีดวิกฤต</b> ตัดสินใจพลาดง่าย</dd>
+    <dt>ความแม่นยำทางแท็กติก</dt><dd>โอกาสที่การเล่นแต่ละจังหวะจะถูกต้อง ลดลงเมื่อเวลาตอบสนองช้าลง ผลรวมความแม่นยำของทุกคนทุกนาทีคือ <b>คะแนนทีม (J)</b> ที่โปรแกรมพยายามทำให้สูงที่สุด</dd>
+    <dt>ความเสี่ยงบาดเจ็บสะสม</dt><dd>สะสมเพิ่มขึ้นเมื่อร่างกายล้าและตอบสนองช้า ถ้าเกิน 0.10 ถือว่า <b>เกินเพดานปลอดภัย</b> ระบบจะพยายามเปลี่ยนตัวก่อนถึงจุดนั้นเสมอ</dd>
+    <dt>สีสถานะ</dt><dd><span class="tag ok">ปลอดภัย</span> เล่นได้ปกติ <span class="tag warn">ใกล้ขีด</span> เวลาตอบสนองเกิน 97% ของขีดวิกฤต <span class="tag bad">เกินขีด</span> เกินขีดวิกฤตหรือเพดานความเสี่ยง <span class="tag subt">ตัวสำรอง</span> ช่วงที่ตัวสำรองอยู่ในสนาม</dd>
+  </dl>
+
+  <h2 style="margin-top:36px">คำถามที่พบบ่อย</h2>
+  <details><summary>หาข้อมูลระยะวิ่งและเปอร์เซ็นต์จ่ายบอลได้จากไหน</summary><p>ถ้าทีมมี GPS ให้ใช้ค่าเฉลี่ยระยะวิ่งต่อ 90 นาทีจากหลายนัดล่าสุด ถ้าไม่มี ใช้สถิติจากเว็บอย่าง FotMob ได้ หรือกดปุ่ม "เติมค่ามาตรฐานตามตำแหน่ง" ซึ่งเป็นค่ามัธยฐานของนักเตะพรีเมียร์ลีกในคลังข้อมูลแต่ละตำแหน่ง</p></details>
+  <details><summary>ทำไมบางครั้งแนะนำให้เปลี่ยนทันทีหลังพักครึ่ง</summary><p>ถ้าตัวสำรองฝีมือใกล้เคียงตัวจริง การส่งคนสดลงไปเร็วจะทำให้ทีมได้เปรียบนานขึ้น แต่ถ้าตัวสำรองฝีมือต่ำกว่า (เปอร์เซ็นต์จ่ายบอลต่ำกว่า) ระบบจะเลื่อนเวลาเปลี่ยนออกไป เพราะต้องการใช้ตัวจริงให้นานที่สุดก่อนที่เขาจะล้าจนเสียประสิทธิภาพ</p></details>
+  <details><summary>ทำไมผู้รักษาประตูไม่ถูกเปลี่ยน</summary><p>ผู้รักษาประตูวิ่งน้อยมาก (ประมาณครึ่งหนึ่งของผู้เล่นในสนาม) และในเกมจริงแทบไม่มีการเปลี่ยนเพราะความล้า ระบบจึงไม่จับคู่ผู้รักษาประตู</p></details>
+  <details><summary>ผลลัพธ์แม่นยำแค่ไหน</summary><p>นี่คือแบบจำลองทางคณิตศาสตร์ที่ใช้เพื่อช่วยตัดสินใจ ไม่ได้รู้สถานการณ์จริงอย่างสกอร์ ใบเหลือง หรืออาการบาดเจ็บระหว่างเกม โค้ชควรใช้ผลนี้เป็น "แผนตั้งต้น" แล้วปรับตามเกมจริง ดูรายละเอียดข้อจำกัดได้ที่หน้า "เกี่ยวกับโมเดล"</p></details>
+</div></div></section>
+
+<!-- ================= TEAM ================= -->
+<style>
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-block:12px}
+.tin input[type=number]{width:6.2em}.tin input[type=text]{width:12em}.tin select{width:6.5em}
+.tin td{padding:6px}.pos{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;background:var(--field);color:#fff;border-radius:6px;padding:4px 8px;display:inline-block;min-width:3.4em;text-align:center}
+.bad-in{border-color:var(--bad)!important;background:#e5342b14}
+.help{background:var(--card);border-radius:12px;padding:14px 16px;margin-block:10px}
+.chk{width:22px;height:22px;min-height:0}
+</style>
+<section class="view" id="v-team"><div class="band"><div class="wrap">
+  <h2>ขั้นที่ 1: ข้อมูลนักเตะของทีม</h2>
+  <p class="mut">ช่องตัวเลขที่กรอบเป็นสีแดงคือค่าที่อยู่นอกช่วงปกติ ตรวจอีกครั้งก่อนวิเคราะห์ ทุกครั้งที่แก้ไข ผลวิเคราะห์จะคำนวณใหม่อัตโนมัติ</p>
+  <div class="help small"><b>อธิบายช่อง:</b> <b>ระยะวิ่ง</b> = กิโลเมตรเฉลี่ยต่อ 90 นาที (ยิ่งมากยิ่งล้าเร็ว) · <b>จ่ายบอลสำเร็จ</b> = % ใช้เป็นเพดานความแม่นยำ (ยิ่งสูงยิ่งช่วยทีม) · <b>ความสด</b> = พลังงานก่อนเกม ปกติ 100% · <b>ห้ามเปลี่ยน</b> = บังคับให้อยู่ครบเกม · พิมพ์ชื่อนักเตะในคลังแล้วระบบเติมตัวเลขให้</div>
+  <div class="toolbar">
+    <label for="sample" class="small" style="align-self:center">โหลดทีมตัวอย่าง:</label>
+    <select id="sample"></select>
+    <button class="btn" id="bFill">เติมค่ามาตรฐานตามตำแหน่ง (ช่องที่ว่าง)</button>
+    <button class="btn" id="bClear">ล้างทีม</button>
+    <button class="btn" id="bSaveTeam">บันทึกไฟล์ทีม (.json)</button>
+    <label class="btn" for="fTeam" style="display:inline-flex;align-items:center">เปิดไฟล์ทีม (.json / .csv)</label><input type="file" id="fTeam" accept=".json,.csv" hidden>
+    <button class="btn" id="bTemplate">แบบฟอร์ม CSV ว่าง</button>
+  </div>
+  <div class="opt" style="max-width:420px;margin-bottom:8px"><label for="teamName" style="font-weight:600">ชื่อทีม</label><input type="text" id="teamName" style="width:100%" placeholder="เช่น ทีมฟุตบอลคณะวิทยาศาสตร์"></div>
+  <p class="small mut" id="teamSrc"></p>
+  <h3>ตัวจริง 11 คน <span class="mut small" id="fmLabel"></span></h3>
+  <div class="scroll"><table class="tin stack" id="tStart"></table></div>
+  <h3 style="margin-top:28px">ตัวสำรอง (สูงสุด 7 คน)</h3>
+  <div class="scroll"><table class="tin stack" id="tBench"></table></div>
+  <div class="toolbar"><button class="btn" id="bAddBench">+ เพิ่มตัวสำรอง</button><a class="btn pri" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none">ถัดไป: เลือกแผนการเล่น</a></div>
+  <datalist id="libList"></datalist>
+</div></div></section>
+
+<!-- ================= SETUP ================= -->
+<style>
+.fms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fm{border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;background:var(--card);text-align:center;font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;font-size:18px}
+.fm[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.fm svg{width:100%;height:auto;display:block;margin-bottom:4px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.opt label{display:block;font-weight:600;margin-bottom:4px}.opt select,.opt input{width:100%}
+.opt p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.adv div{background:var(--card);border-radius:10px;padding:10px}.adv label{font-weight:600;display:block}.adv input{width:100%;margin:4px 0}
+</style>
+<section class="view" id="v-setup"><div class="band"><div class="wrap">
+  <h2>ขั้นที่ 2: แผนการเล่นและเงื่อนไขของเกม</h2>
+  <div class="grid2">
+    <div>
+      <h3>แผนการเล่นหลัก</h3>
+      <div class="fms" id="fms"></div>
+    </div>
+    <div class="help" id="fmNote"></div>
+  </div>
+  <h3 style="margin-top:28px">เงื่อนไขของเกม</h3>
+  <div class="opts">
+    <div class="opt"><label for="sStyle">สไตล์เกมที่คาดว่าจะเจอ</label><select id="sStyle">
+      <option value="dynamic">สลับจังหวะ (บุกหนักต้น-ท้ายครึ่ง)</option><option value="high">เพรสซิ่งสูงทั้งเกม</option><option value="low">คุมเกม จังหวะช้า</option><option value="press-late">เร่งเครื่องหลังนาทีที่ 60</option></select>
+      <p id="styleNote"></p></div>
+    <div class="opt"><label for="sNsub">จำนวนตัวสำรองที่เปลี่ยนได้</label><select id="sNsub"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><p>กติกาปัจจุบันเปลี่ยนได้ 5 คน ถ้าอยากเก็บโควตาไว้ใช้กรณีบาดเจ็บ ให้ตั้งต่ำลง</p></div>
+    <div class="opt"><label for="sRule">กฎการจับคู่ตัวสำรอง</label><select id="sRule"><option value="role">บทบาทใกล้เคียง (แนะนำ)</option><option value="group">สายเดียวกัน (กองหลัง/กลาง/หน้า)</option><option value="same">ตำแหน่งเดียวกันเท่านั้น</option><option value="any">ผู้เล่นในสนามคนใดก็ได้</option></select><p>"บทบาทใกล้เคียง" จับคู่เซ็นเตอร์ฮาล์ฟกับเซ็นเตอร์ฮาล์ฟ แบ็กกับแบ็ก/วิงแบ็ก กองกลางกับกองกลาง ตัวริมกับตัวริม และกองหน้ากับกองหน้า ส่วน "สายเดียวกัน" ยืดหยุ่นกว่า</p></div>
+    <div class="opt"><label for="sTmin">ช่วงนาทีที่เปลี่ยนได้</label><div style="display:flex;gap:8px;align-items:center"><input type="number" id="sTmin" min="1" max="89"> ถึง <input type="number" id="sTmax" min="2" max="89"></div><p>ค่าเริ่มต้น 45–85 นาที</p></div>
+    <div class="opt"><label for="sHt">พักครึ่ง 15 นาที</label><select id="sHt"><option value="1">นับการฟื้นตัวช่วงพักครึ่ง</option><option value="0">ไม่นับ (เหมือนเล่นต่อเนื่อง)</option></select><p>ช่วงพักร่างกายฟื้นพลังงานได้บางส่วน</p></div>
+  </div>
+  <details style="margin-top:20px"><summary>ตั้งค่าขั้นสูง: พารามิเตอร์ของโมเดล (สำหรับนักวิจัย)</summary>
+    <p class="small mut">ค่าเริ่มต้นมาจากรายงานโครงงานหัวข้อ 3.2 และการสอบเทียบ (α₀, k) แก้แล้วผลจะเปลี่ยนทันที</p>
+    <div class="adv" id="adv"></div>
+    <button class="btn" id="bAdvReset" style="margin-top:10px">คืนค่าเริ่มต้น</button>
+  </details>
+  <div class="toolbar"><a class="btn pri" href="#results" style="display:inline-flex;align-items:center;text-decoration:none">ดูผลวิเคราะห์</a></div>
+</div></div></section>
+
+<!-- ================= RESULTS ================= -->
+<style>
+.rhead{background:var(--field);color:#fff}
+.rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:700px){.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rk div{background:#ffffff14;border-radius:12px;padding:12px}.rk b{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:clamp(26px,3vw,34px);display:block;line-height:1.1}
+.subs{display:grid;gap:12px;margin-top:16px}
+.sc{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;background:var(--card);border-radius:14px;padding:14px;border-inline-start:5px solid var(--acc)}
+.sc .m{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:34px;font-weight:700;line-height:1;text-align:center}.sc .m small{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.io{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:19px;font-weight:600}.io .o{color:var(--bad)}.io .i{color:var(--ok)}
+.cw{position:relative;height:320px}.cw.sm{height:260px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}.seg button[aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.dl button{text-align:start;min-height:64px}
+.lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:600px){.lines{grid-template-columns:minmax(0,1fr)}}
+.lines>div{background:var(--card);border-radius:12px;padding:12px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--field)}
+#heat{width:100%;display:block}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:50;max-width:90vw}
+</style>
+<section class="view" id="v-results">
+  <div class="rhead band"><div class="wrap">
+    <h2 id="rTitle">กำลังคำนวณ…</h2>
+    <p id="rSub" style="color:#dcefe3;max-width:75ch;margin:0"></p>
+    <div class="rk" id="rKpi"></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>แผนเปลี่ยนตัวที่แนะนำ</h2>
+    <p class="mut" id="planNote"></p>
+    <div class="subs" id="subs"></div>
+  </div></div>
+
+  <div class="band" style="background:var(--card)"><div class="wrap grid2">
+    <div>
+      <h2>สนามแบบเลื่อนดูทีละนาที</h2>
+      <p class="mut">สีของนักเตะคือความสด (พลังงาน) ตามแผนที่แนะนำ เขียวคือสด เหลืองเริ่มล้า แดงคือล้ามากหรือเกินขีด กรอบฟ้าคือตัวสำรองที่ลงมาแล้ว</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="bPlay">เล่นภาพ</button><label for="pMin">นาที</label><input type="range" id="pMin" min="1" max="90" value="60" style="flex:1;min-height:30px"><b id="pMinV" style="font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-size:22px;width:2.2em">60</b></div>
+      <div class="seg" style="margin-top:8px"><button id="pModePlan" aria-pressed="true">ตามแผน</button><button id="pModeNo" aria-pressed="false">ไม่เปลี่ยนตัวเลย</button></div>
+    </div>
+    <div id="resPitch"></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>ความแม่นยำของทั้งทีม: เปลี่ยนตามแผน เทียบกับไม่เปลี่ยน</h2>
+    <p class="mut" id="teamChartNote"></p>
+    <div class="cw"><canvas id="cTeam" aria-label="กราฟความแม่นยำเฉลี่ยของทีมรายนาที"></canvas></div>
+    <button class="btn small" data-png="cTeam" style="margin-top:8px">ดาวน์โหลดกราฟนี้ (PNG)</button>
+  </div></div>
+
+  <div class="band" style="background:var(--card)"><div class="wrap">
+    <h2>เจาะรายคน</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label for="selP">นักเตะ</label><select id="selP"></select>
+      <div class="seg" id="metSeg"></div></div>
+    <p id="pNote" style="max-width:80ch"></p>
+    <div class="cw sm"><canvas id="cPlayer" aria-label="กราฟรายนักเตะ"></canvas></div>
+    <button class="btn small" data-png="cPlayer" style="margin-top:8px">ดาวน์โหลดกราฟนี้ (PNG)</button>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>แผนที่ความร้อน: สภาพนักเตะทุกคนทุกนาที</h2>
+    <p class="mut">แต่ละแถวคือหนึ่งตำแหน่ง (รวมตัวสำรองที่ลงแทน) แต่ละช่องคือหนึ่งนาที สีเขียวเข้ม = แม่นยำสูง สีอ่อน = แม่นยำลดลง สีเหลือง = ใกล้ขีดวิกฤต สีแดง = เกินขีด เส้นฟ้า = นาทีที่เปลี่ยนตัว</p>
+    <div class="seg" style="margin-bottom:8px"><button id="hPlan" aria-pressed="true">ตามแผน</button><button id="hNo" aria-pressed="false">ไม่เปลี่ยนตัวเลย</button></div>
+    <div class="scroll"><canvas id="heat" height="420"></canvas></div>
+    <button class="btn small" id="bHeatPng" style="margin-top:8px">ดาวน์โหลดแผนที่ความร้อน (PNG)</button>
+  </div></div>
+
+  <div class="band" style="background:var(--card)"><div class="wrap">
+    <h2>ศักยภาพและความทนทานของนักเตะ</h2>
+    <p class="mut">คำนวณจากกรณีที่ทุกคนเล่นครบ 90 นาทีโดยไม่เปลี่ยนตัว เพื่อดูว่าแต่ละคน "ไปได้ไกลแค่ไหน"</p>
+    <div class="scroll"><table class="stack" id="tPot"></table></div>
+    <h3 style="margin-top:26px">ภาพรวมแต่ละแนว</h3>
+    <div class="lines" id="lines"></div>
+    <h3 style="margin-top:26px">ตัวสำรองพร้อมแค่ไหน</h3>
+    <div class="scroll"><table class="stack" id="tBenchR"></table></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>ดาวน์โหลดผลลัพธ์</h2>
+    <div class="dl">
+      <button class="btn pri" id="dXlsx"><b>Excel ครบทุกนาที</b><br><span class="small">แผน ศักยภาพ ค่ารายนาทีของทุกคน ข้อมูลที่กรอก และแหล่งอ้างอิง</span></button>
+      <button class="btn" id="dReport"><b>รายงานสรุป (.html)</b><br><span class="small">เปิดในเบราว์เซอร์แล้วสั่งพิมพ์เป็น PDF ได้</span></button>
+      <button class="btn" id="dPngAll"><b>รูปกราฟทั้งหมด (PNG)</b><br><span class="small">กราฟทีม แผนที่ความร้อน และสนาม</span></button>
+      <button class="btn" id="dTeam"><b>ไฟล์ทีม (.json)</b><br><span class="small">ไว้เปิดกลับมาแก้ไขภายหลัง</span></button>
+    </div>
+    <p class="small mut" id="dlNote"></p>
+  </div></div>
+</section>
+
+<!-- ================= LIBRARY ================= -->
+<section class="view" id="v-library"><div class="band"><div class="wrap">
+  <h2>คลังข้อมูลนักเตะตัวอย่าง พร้อมแหล่งอ้างอิง</h2>
+  <p style="max-width:80ch">ตัวเลขทุกค่ามาจาก <b>FotMob, Premier League ฤดูกาล 2025/2026 (ทั้งฤดูกาล)</b> แหล่งเดียวกันทั้งหมด เพื่อให้เปรียบเทียบกันได้อย่างยุติธรรม: ระยะวิ่งต่อ 90 นาทีจากตาราง <a href="https://www.fotmob.com/leagues/47/stats/season/27110/players/phys_tdc_per_90/premier-league">Distance per 90</a> และเปอร์เซ็นต์จ่ายบอลสำเร็จจากตาราง <a href="https://www.fotmob.com/leagues/47/stats/season/27110/players/accurate_pass/premier-league">Accurate passes</a> (เก็บข้อมูลเมื่อ ธ.ค. 2026) ชื่อสโมสรเป็นสโมสรที่เล่นในฤดูกาลนั้นตามความรู้ของผู้จัดทำ ไม่ได้มาจากตาราง ควรตรวจซ้ำก่อนอ้างอิง</p>
+  <div class="toolbar">
+    <input type="search" id="libQ" placeholder="ค้นหาชื่อหรือสโมสร" aria-label="ค้นหานักเตะ" style="flex:1;min-width:12em">
+    <select id="libPos" aria-label="กรองตามตำแหน่ง"><option value="">ทุกตำแหน่ง</option><option>GK</option><option>DEF</option><option>MID</option><option>FWD</option></select>
+    <label for="libTo" class="small" style="align-self:center">ใส่ไปที่:</label><select id="libTo"></select>
+  </div>
+  <div class="scroll"><table class="stack" id="tLib"></table></div>
+</div></div></section>
+
+<!-- ================= MODEL ================= -->
+<style>
+.eq{font-family:"IBM Plex Mono",ui-monospace,monospace;background:var(--card);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre;font-size:15px}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.chain span{background:var(--field);color:#fff;border-radius:10px;padding:10px 14px;font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600}.chain i{font-style:normal;font-size:22px;color:var(--acc)}
+</style>
+<section class="view" id="v-model"><div class="band"><div class="wrap" style="max-width:980px">
+  <h2>โมเดลทำงานอย่างไร (ฉบับเข้าใจง่าย)</h2>
+  <p>พัฒนาโดย <b>ชานน นนทรีย์ (Chanon Nonzee)</b> โปรแกรมนี้มาจากโครงงานคณิตศาสตร์ประยุกต์ "แบบจำลองโครงข่ายลูกโซ่สี่มิติ" ซึ่งมองความล้าของนักเตะเป็นโดมิโน 4 ตัวที่ล้มต่อกัน</p>
+  <div class="chain"><span>1 พลังงานลดลง</span><i>→</i><span>2 สมองตอบสนองช้าลง</span><i>→</i><span>3 เล่นพลาดมากขึ้น</span><i>→</i><span>4 เสี่ยงบาดเจ็บสูงขึ้น</span></div>
+  <h3>1. ความสด S(t)</h3>
+  <p>ลดลงตามความหนักของเกม I(t) คูณระยะวิ่ง W และฟื้นขึ้นเมื่อเกมช้าลง (ยิ่งเหนื่อยมากยิ่งฟื้นเร็ว) ระหว่างพักครึ่ง 15 นาทีฟื้นเพิ่มอีก</p>
+  <div class="eq">dS/dt = −η·I(t)·W + θ_rec·(1 − S)·(1 − I(t))</div>
+  <h3>2. เวลาตอบสนอง R(t)</h3>
+  <p>ยิ่งพลังงานเหลือน้อยและวิ่งมาก สมองยิ่งช้าลง และค่อย ๆ กลับสู่ค่าปกติ 250 ms ถ้าช้าลงถึง 295 ms (เพิ่ม 18%) ถือเป็นขีดวิกฤต</p>
+  <div class="eq">dR/dt = (α₀ / S)·W − β·(R − R₀)</div>
+  <h3>3. ความแม่นยำทางแท็กติก P(t)</h3>
+  <p>ยังสูงอยู่ตราบที่เวลาตอบสนองยังไม่ใกล้ขีดวิกฤต แล้วตกลงอย่างรวดเร็วเมื่อใกล้ถึง (ฟังก์ชันรูปตัว S ของ Hill) ค่าสูงสุดของแต่ละคนคือเปอร์เซ็นต์จ่ายบอลสำเร็จ</p>
+  <div class="eq">P = P_max / (1 + (R / R_crit)^γ)</div>
+  <h3>4. ความเสี่ยงบาดเจ็บสะสม H(t)</h3>
+  <p>สะสมเร็วขึ้นแบบทวีคูณเมื่อร่างกายล้าและสมองตอบสนองช้ากว่าขีดวิกฤต</p>
+  <div class="eq">dH/dt = k·(1 − S)·exp(θ_risk·(R − R_crit))</div>
+  <h3>การหาแผนที่ดีที่สุด</h3>
+  <p>เป้าหมายคือทำให้ผลรวมความแม่นยำของทั้งทีมทุกนาทีสูงที่สุด J = Σ ผู้เล่น Σ นาที P โดยต้องไม่ให้ใครมี R เกิน 295 ms หรือ H เกิน 0.10 เปลี่ยนตัวได้ไม่เกิน 5 คน ในช่วงนาทีที่กำหนด</p>
+  <p>โปรแกรมคำนวณแบบ Forward Euler ทีละ 1 นาที ทดลองทุกคู่ (ตัวจริง × ตัวสำรอง) ทุกนาทีที่เปลี่ยนได้ แล้วเลือกชุดคู่ที่ดีที่สุดแบบ <b>Assignment Problem</b> ด้วย Hungarian algorithm ซึ่งรับประกันคำตอบที่ดีที่สุดจริง (ตรวจแล้วว่าตรงกับการไล่ครบทุกแผน) ผลคำนวณตรงกับโค้ด Python ของโครงงานทุกหลักทศนิยม</p>
+  <h3>พารามิเตอร์ที่ใช้</h3>
+  <div class="scroll"><table class="stack" id="tParams"></table></div>
+  <h3 style="margin-top:24px">ข้อจำกัดที่ควรรู้</h3>
+  <ul>
+    <li>เปอร์เซ็นต์จ่ายบอลเป็นเพียงตัวแทนของความแม่นยำทางแท็กติก กองหน้ามักมีค่าต่ำกว่ากองหลังโดยธรรมชาติ จึงควรเทียบกันในตำแหน่งเดียวกัน</li>
+    <li>ค่า α₀ และ k ได้จากการสอบเทียบให้กองกลางที่วิ่ง 125 ม./นาที เล่นครบเกมแล้วแตะขีดวิกฤตพอดีตอนจบเกม ยังไม่ได้ทดสอบกับข้อมูลวัดจริงของนักเตะแต่ละคน</li>
+    <li>โมเดลไม่รู้สกอร์ ใบเหลือง การบาดเจ็บระหว่างเกม หรือแผนของคู่แข่ง ผลลัพธ์จึงเป็นแผนตั้งต้นสำหรับช่วยตัดสินใจ ไม่ใช่คำสั่ง</li>
+    <li>ระยะวิ่งต่อ 90 นาทีของแต่ละแหล่งข้อมูลนับต่างกันได้ (เช่น รวมหรือไม่รวมทดเวลา) ควรใช้แหล่งเดียวกันทั้งทีม</li>
+  </ul>
+  <h3>แหล่งอ้างอิง</h3>
+  <ul id="refs" class="small"></ul>
+</div></div></section>
+
+<style>footer{background:var(--field);color:#d8ecdf;font-size:14px}footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}</style>
+<footer><div class="wrap"><span>SubPlan 90 · เครื่องมือจากโครงงานคณิตศาสตร์ประยุกต์ แบบจำลองโครงข่ายลูกโซ่สี่มิติเพื่อหาเวลาเปลี่ยนตัวที่เหมาะสมที่สุด</span><span>ข้อมูลนักเตะตัวอย่าง: FotMob Premier League 2025/26</span><span style="flex-basis:100%">© 2026 ชานน นนทรีย์ (Chanon Nonzee) สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง หรือนำไปเผยแพร่โดยไม่ได้รับอนุญาตจากผู้พัฒนา</span></div></footer>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/*MODEL*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>
