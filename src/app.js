@@ -75,6 +75,29 @@ function sampleState(key) {
 let st;
 try { st = JSON.parse(localStorage.getItem(KEY)); } catch (e) { st = null; }
 if (!st || !st.starters || st.starters.length !== 11) st = sampleState('allstar');
+// ---------- ไม่รับค่าติดลบ: ตัวเลขทุกช่องต้องเป็นศูนย์หรือบวก ----------
+const nonNeg = v => (v === '' || v === null || v === undefined || !isFinite(+v) || +v < 0) ? '' : +v;
+function cleanState(s) {
+  for (const x of [...(s.starters || []), ...(s.bench || [])]) for (const f of ['km', 'pass', 'fresh']) if (x[f] !== undefined) x[f] = nonNeg(x[f]);
+  for (const k of Object.keys(s.adv || {})) s.adv[k] = nonNeg(s.adv[k]);
+  if (s.set) { if (+s.set.tMin < 0) s.set.tMin = 45; if (+s.set.tMax < 0) s.set.tMax = 85; }
+  return s;
+}
+cleanState(st);
+let negToastAt = 0;
+const negWarn = () => { const t = Date.now(); if (t - negToastAt > 2500) { negToastAt = t; toast('ช่องตัวเลขใส่ค่าติดลบไม่ได้'); } };
+const isNum = el => el && el.matches && el.matches('input[type=number]');
+document.addEventListener('keydown', e => { if (isNum(e.target) && ['-', '−', '+', 'e', 'E'].includes(e.key)) { e.preventDefault(); if (e.key === '-' || e.key === '−') negWarn(); } }, true);
+document.addEventListener('beforeinput', e => { if (isNum(e.target) && e.data && /[-−+eE]/.test(e.data)) { e.preventDefault(); negWarn(); } }, true);
+document.addEventListener('paste', e => {
+  const el = e.target; if (!isNum(el)) return;
+  const txt = (e.clipboardData || window.clipboardData).getData('text');
+  if (/[-−]/.test(txt)) { e.preventDefault(); negWarn(); }
+}, true);
+document.addEventListener('input', e => {
+  const el = e.target; if (!isNum(el)) return;
+  if (el.validity.badInput || (el.value !== '' && +el.value < 0)) { el.value = ''; negWarn(); }
+}, true);
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 
 const ADV = [['R0','เวลาตอบสนองพื้นฐาน (ms)','ค่าปกติของคนที่ยังสด','ms'],['Rfac','ขีดวิกฤตเท่าของ R₀','1.18 = ช้าลง 18% (R_crit = 295 ms)','เท่า'],
@@ -187,9 +210,9 @@ function renderTeam() {
       : `<select data-g="b" data-i="${i}" data-f="pos" aria-label="ตำแหน่งตัวสำรอง ${i + 1}">${POSL.map(p => `<option ${p === x.pos ? 'selected' : ''}>${p}</option>`).join('')}</select>`;
     return `<tr><td>${posCell}</td>
       <td><input type="text" list="libList" value="${esc(x.name)}" data-g="${g}" data-i="${i}" data-f="name" placeholder="พิมพ์ชื่อ" aria-label="ชื่อ"></td>
-      <td><input type="number" step="0.1" value="${esc(x.km)}" data-g="${g}" data-i="${i}" data-f="km" placeholder="${t.km}" aria-label="ระยะวิ่ง"></td>
-      <td><input type="number" step="0.1" value="${esc(x.pass)}" data-g="${g}" data-i="${i}" data-f="pass" placeholder="${t.pass}" aria-label="จ่ายบอลสำเร็จ"></td>
-      <td><input type="number" step="1" value="${esc(x.fresh)}" data-g="${g}" data-i="${i}" data-f="fresh" aria-label="ความสด"></td>
+      <td><input type="number" min="0" step="0.1" value="${esc(x.km)}" data-g="${g}" data-i="${i}" data-f="km" placeholder="${t.km}" aria-label="ระยะวิ่ง"></td>
+      <td><input type="number" min="0" step="0.1" value="${esc(x.pass)}" data-g="${g}" data-i="${i}" data-f="pass" placeholder="${t.pass}" aria-label="จ่ายบอลสำเร็จ"></td>
+      <td><input type="number" min="0" step="1" value="${esc(x.fresh)}" data-g="${g}" data-i="${i}" data-f="fresh" aria-label="ความสด"></td>
       <td><input type="checkbox" class="chk" ${x.lock ? 'checked' : ''} data-g="${g}" data-i="${i}" data-f="lock" aria-label="ล็อก"></td>
       ${g === 'b' ? `<td><button class="btn small" data-del="${i}" aria-label="ลบตัวสำรอง">ลบ</button></td>` : ''}</tr>`;
   };
@@ -216,7 +239,7 @@ function renderSetup() {
   $('#sStyle').value = st.set.style; $('#sNsub').value = st.set.nSub; $('#sRule').value = st.set.rule;
   $('#sTmin').value = st.set.tMin; $('#sTmax').value = st.set.tMax; $('#sHt').value = st.set.ht ? '1' : '0';
   $('#styleNote').textContent = STYLE_NOTE[st.set.style];
-  $('#adv').innerHTML = ADV.map(([k, n, d, u]) => `<div><label for="a-${k}">${n}</label><input type="number" step="any" id="a-${k}" data-adv="${k}" value="${st.adv[k] ?? DEF_P[k]}"><span class="small mut">${d} · หน่วย ${u} · ค่าเริ่มต้น ${DEF_P[k]}</span></div>`).join('');
+  $('#adv').innerHTML = ADV.map(([k, n, d, u]) => `<div><label for="a-${k}">${n}</label><input type="number" min="0" step="any" id="a-${k}" data-adv="${k}" value="${st.adv[k] ?? DEF_P[k]}"><span class="small mut">${d} · หน่วย ${u} · ค่าเริ่มต้น ${DEF_P[k]}</span></div>`).join('');
 }
 
 function renderResults() {
@@ -530,6 +553,7 @@ function importTeam(txt, name) {
     const o = JSON.parse(txt); if (!o.starters || o.starters.length !== 11) throw new Error('ไฟล์ไม่มีตัวจริง 11 คน');
     st = {team: o.team || '', fm: FM[o.fm] ? o.fm : '433', starters: o.starters, bench: (o.bench || []).slice(0, 7), set: {...st.set, ...(o.set || {})}, adv: o.adv || {}, src: ''};
   }
+  cleanState(st);
   renderTeam(); renderSetup(); renderLibrary(); later(); toast('เปิดไฟล์ทีมแล้ว');
 }
 window.addEventListener('hashchange', route);
